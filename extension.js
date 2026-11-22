@@ -20,6 +20,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
         this._selection = global.display.get_selection();
         
         this._lastClipboardContent = '';
+        this._readGeneration = 0;
         this._timeoutId = 0;
         this._startupTimeoutId = 0;
 
@@ -59,6 +60,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
     disable() {
         this._active = false;
+        this._readGeneration++;
 
         // Cancel pending asynchronous operations
         if (this._cancellable) {
@@ -235,8 +237,10 @@ export default class ClipboardAnnouncerExtension extends Extension {
     _handleClipboardChange() {
         if (!this._active || !this._clipboard || !this._cancellable) return;
 
+        const generation = ++this._readGeneration;
+
         this._checkMimeCategory((category) => {
-            if (!this._active || (this._cancellable && this._cancellable.is_cancelled())) return;
+            if (!this._active || generation !== this._readGeneration || (this._cancellable && this._cancellable.is_cancelled())) return;
 
             if (category === 'empty') {
                 this._lastClipboardContent = '';
@@ -256,7 +260,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
             }
 
             this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (clipboard, text) => {
-                if (!this._active || (this._cancellable && this._cancellable.is_cancelled())) return;
+                if (!this._active || generation !== this._readGeneration || (this._cancellable && this._cancellable.is_cancelled())) return;
 
                 if (!text || text === this._lastClipboardContent) {
                     return;
@@ -264,6 +268,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 this._lastClipboardContent = text;
 
                 this._processClipboardText(text, false, (announcement) => {
+                    if (!this._active || generation !== this._readGeneration) return;
                     this._speakFeedback(announcement);
                 });
             });
@@ -274,8 +279,10 @@ export default class ClipboardAnnouncerExtension extends Extension {
     _inspectClipboard() {
         if (!this._active || !this._clipboard) return;
 
+        const generation = ++this._readGeneration;
+
         this._checkMimeCategory((category) => {
-            if (!this._active) return;
+            if (!this._active || generation !== this._readGeneration) return;
 
             if (category === 'empty') {
                 this._speakFeedback("clipboard is empty");
@@ -293,7 +300,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
             }
 
             this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (clipboard, text) => {
-                if (!this._active) return;
+                if (!this._active || generation !== this._readGeneration) return;
 
                 if (!text || text.trim() === '') {
                     this._speakFeedback("clipboard is empty");
@@ -301,6 +308,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 }
 
                 this._processClipboardText(text, true, (announcement) => {
+                    if (!this._active || generation !== this._readGeneration) return;
                     this._speakFeedback(announcement);
                 });
             });
@@ -319,10 +327,15 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 flags: Gio.SubprocessFlags.NONE,
             });
             proc.init(null);
-            proc.wait_async(null, null);
+            proc.wait_async(null, (p, res) => {
+                try {
+                    p.wait_finish(res);
+                } catch (e) {
+                    // Handled
+                }
+            });
         } catch (e) {
             console.error(`ClipboardAnnouncer: Failed to call Speech Dispatcher: ${e.message}`);
         }
     }
 }
-
