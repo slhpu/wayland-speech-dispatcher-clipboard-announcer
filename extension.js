@@ -6,11 +6,22 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+// Identical copies closer together than this count as one event (re-ownership noise)
+const DUPLICATE_WINDOW_US = 750 * 1000;
+// Upper bound on file entries examined per clipboard event
+const MAX_FILE_LINES = 200;
+// Text that equals the last announced file selection is only treated as that selection being
+// converted to plain text if the user has had no keyboard or pointer input for this long.
+// A deliberate copy (Ctrl+C, context menu) always happens within a moment of input.
+const USER_ACTIVE_WINDOW_MS = 2000;
+const DEFAULT_TRIM_LENGTH = 50;
+const MAX_TRIM_LENGTH = 1000;
+
 export default class ClipboardAnnouncerExtension extends Extension {
     enable() {
         this._active = true;
 
-        // Ensure that the timer to silence the first clipboard ownership change in the boot sequence does not get re-triggered by lock screen or wake        
+        // Ensure that the timer to silence the first clipboard ownership change in the boot sequence does not get re-triggered by lock screen or wake
         if (ClipboardAnnouncerExtension._hasBooted === undefined) {
             ClipboardAnnouncerExtension._hasBooted = false;
         }
@@ -18,8 +29,11 @@ export default class ClipboardAnnouncerExtension extends Extension {
         this._settings = this.getSettings();
         this._clipboard = St.Clipboard.get_default();
         this._selection = global.display.get_selection();
-        
+
         this._lastClipboardContent = '';
+        this._lastEventTime = 0;
+        // Canonical key (sorted paths) of the last file selection announced as files
+        this._lastFilesKey = '';
         this._readGeneration = 0;
         this._timeoutId = 0;
         this._startupTimeoutId = 0;
@@ -35,23 +49,36 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         this._cancellable = new Gio.Cancellable();
 
-        // Register custom keyboard shortcut to inspect current clipboard contents on demand
+        // Register custom keyboard shortcut to inspect current clipboard contents on demand.
+        // not ActionMode.ALL, which also covers the lock screen and would let anyone
+        // at a locked machine have the clipboard read aloud.
         Main.wm.addKeybinding(
             'inspect-shortcut',
             this._settings,
             Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.ALL,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
             () => this._inspectClipboard()
         );
 
         // Listen for selection owner changes (monitor clipboard update events)
-        this._selectionOwnerId = this._selection.connect('owner-changed', (selection, type, owner) => {
+        this._selectionOwnerId = this._selection.connect('owner-changed', (selection, type, _owner) => {
             if (!this._active) return;
-
+        
+        /*Catch block to check when an unknown clipboard actor is changing ownershipp of the clipboard
+        contents and you want to find it, uncomment the below lines and run journalctl after you notice
+        the culprit act
+        */
+        
+          //  if (type === Meta.SelectionType.SELECTION_CLIPBOARD) {
+          //      const mt = this._selection.get_mimetypes(type) || [];
+          //      console.log(`ClipboardAnnouncer: owner-changed owner=${_owner} mimes=${mt.join(',')}`);
+          //  }
+            
             if (type === Meta.SelectionType.SELECTION_CLIPBOARD) {
-                if (!ClipboardAnnouncerExtension._hasBooted) {
-                    return;
-                }
+            
+            if (!ClipboardAnnouncerExtension._hasBooted) {
+                return;
+            }
 
                 this._queueClipboardChange();
             }
@@ -93,6 +120,11 @@ export default class ClipboardAnnouncerExtension extends Extension {
         this._selection = null;
     }
 
+    // True while the read that started with this generation number is still the newest one
+    _isCurrent(generation) {
+        return this._active && generation === this._readGeneration;
+    }
+
     // Debounce clipboard updates to prevent duplicate or rapid-fire trigger signals
     _queueClipboardChange() {
         if (this._timeoutId) {
@@ -101,7 +133,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         this._timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
             this._timeoutId = 0;
-            
+
             if (!this._active) return GLib.SOURCE_REMOVE;
 
             try {
@@ -109,12 +141,12 @@ export default class ClipboardAnnouncerExtension extends Extension {
             } catch (e) {
                 console.error(`ClipboardAnnouncer: Error handling clipboard change: ${e.message}`);
             }
-            
+
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    //Check clipboard contents for different mimetypes, URI, text formats, images, and binary fallback
+    //Check clipboard contents for different mimetypes: files, images, text, and binary fallback
     _checkMimeCategory(callback) {
         let mimetypes = [];
         try {
@@ -128,23 +160,29 @@ export default class ClipboardAnnouncerExtension extends Extension {
             return;
         }
 
+        // File copies are recognised by type here. Clipboards that were converted to plain text
+        // later on are handled separately by _summarizeTextAsFiles().
+        const hasFiles = mimetypes.some(m => m === 'text/uri-list' || m === 'x-special/gnome-copied-files');
+        if (hasFiles) {
+            callback('files');
+            return;
+        }
+
         const hasImage = mimetypes.some(m => typeof m === 'string' && m.startsWith('image/'));
         if (hasImage) {
             callback('image');
             return;
         }
 
-        const hasTextOrUri = mimetypes.some(m => {
+        const hasText = mimetypes.some(m => {
             if (typeof m !== 'string') return false;
-            return m === 'text/uri-list' ||
-                   m === 'x-special/gnome-copied-files' ||
-                   m.startsWith('text/') ||
+            return m.startsWith('text/') ||
                    m === 'UTF8_STRING' ||
                    m === 'STRING' ||
                    m === 'TEXT';
         });
 
-        if (hasTextOrUri) {
+        if (hasText) {
             callback('text');
             return;
         }
@@ -152,137 +190,336 @@ export default class ClipboardAnnouncerExtension extends Extension {
         callback('binary');
     }
 
-    //Proccess the clipboard content for use by _handleClipboardChange() and _iinspectClipboard(), as well as the max characters used in text output for the inspection keyboard shortcut
-    _processClipboardText(text, isInspection, callback) {
-        let trimmed = text.trim();
-        let lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-        
-        let fileCount = 0;
-        let folderCount = 0;
-        let lastSingleName = "";
-        let isFileSelection = false;
+    // Read the list of copied files. Tries text/uri-list, then
+    // x-special/gnome-copied-files, then plain text. Calls back with a string or null.
+    _readFileListText(generation, callback) {
+        const tryMimes = (mimes) => {
+            // Stop early if disabled or a newer clipboard event has superseded this read
+            if (!this._clipboard || !this._isCurrent(generation)) return;
 
-        for (let line of lines) {
-            let uri = line;
-            
-            if (uri.startsWith('file://')) {
-                isFileSelection = true;
-            } else if (uri.startsWith('/')) {
+            if (mimes.length === 0) {
+                this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
+                    callback(text && text.trim().length > 0 ? text : null);
+                });
+                return;
+            }
+
+            const [mime, ...rest] = mimes;
+            this._clipboard.get_content(St.ClipboardType.CLIPBOARD, mime, (_clipboard, bytes) => {
+                let text = null;
                 try {
-                    uri = GLib.filename_to_uri(uri, null);
+                    const data = bytes ? bytes.get_data() : null;
+                    if (data && data.length > 0)
+                        text = new TextDecoder().decode(data);
                 } catch (e) {
-                    uri = `file://${uri}`;
+                    console.error(`ClipboardAnnouncer: Failed to read ${mime}: ${e.message}`);
                 }
-                isFileSelection = true;
-            } else {
-                continue;
-            }
 
-            try {
-                let file = Gio.File.new_for_uri(uri);
-                
-                if (file.query_exists(null)) {
-                    let info = file.query_info('standard::type,standard::display-name', Gio.FileQueryInfoFlags.NONE, null);
-                    let fileType = info.get_file_type();
-                    let name = info.get_display_name() || file.get_basename();
-
-                    if (fileType === Gio.FileType.DIRECTORY) {
-                        folderCount++;
-                        lastSingleName = name;
-                    } else {
-                        fileCount++;
-                        lastSingleName = name;
-                    }
+                if (text && mime === 'x-special/gnome-copied-files') {
+                    // First line is the operation ("copy" or "cut"), the rest are URIs
+                    const lines = text.split(/\r?\n/);
+                    if (lines.length > 0 && /^(copy|cut)$/i.test(lines[0].trim()))
+                        text = lines.slice(1).join('\n');
                 }
-            } catch (e) {
-                console.error(`ClipboardAnnouncer: Failed to query file ${uri}: ${e.message}`);
-            }
-        }
 
-        let announcement = "";
+                if (text && text.trim().length > 0)
+                    callback(text);
+                else
+                    tryMimes(rest);
+            });
+        };
 
-        if (isFileSelection && (fileCount > 0 || folderCount > 0)) {
-            if (fileCount === 1 && folderCount === 0) {
-                announcement = isInspection ? `Clipboard contains file ${lastSingleName}` : `file ${lastSingleName} added to clipboard`;
-            } else if (folderCount === 1 && fileCount === 0) {
-                announcement = isInspection ? `Clipboard contains folder ${lastSingleName}` : `folder ${lastSingleName} added to clipboard`;
-            } else if (fileCount > 0 && folderCount > 0) {
-                announcement = isInspection ? `Clipboard contains ${fileCount} files and ${folderCount} folders` : `${fileCount} files and ${folderCount} folders added to clipboard`;
-            } else if (fileCount > 1) {
-                announcement = isInspection ? `Clipboard contains ${fileCount} files` : `${fileCount} files added to clipboard`;
-            } else if (folderCount > 1) {
-                announcement = isInspection ? `Clipboard contains ${folderCount} folders` : `${folderCount} folders added to clipboard`;
-            }
-        } else {
-            if (isInspection) {
-                let maxChars = 50;
-                try {
-                    maxChars = this._settings.get_int('max-trim-length');
-                } catch (e) {}
-
-                if (trimmed.length > maxChars) {
-                    announcement = trimmed.substring(0, maxChars);
-                } else {
-                    announcement = trimmed;
-                }
-            } else {
-                announcement = "text added to clipboard";
-            }
-        }
-
-        callback(announcement);
+        tryMimes(['text/uri-list', 'x-special/gnome-copied-files']);
     }
 
-    //Handles the clipboard ownership change by mymetype categories and _proccessClipboardText 
+    // Count files and folders asynchronously so slow or stale mounts cannot
+    // freeze the shell. Calls back with { fileCount, folderCount, lastSingleName }.
+    _summarizeFiles(text, callback) {
+        const lines = text.split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(l => l.length > 0)
+            .slice(0, MAX_FILE_LINES);
+
+        const uris = [];
+        for (const line of lines) {
+            if (line.startsWith('file://')) {
+                uris.push(line);
+            } else if (line.startsWith('/')) {
+                try {
+                    uris.push(GLib.filename_to_uri(line, null));
+                } catch (e) {
+                    uris.push(`file://${line}`);
+                }
+            }
+            // Anything else (comments, other schemes) is not a local file entry
+        }
+
+        const result = { fileCount: 0, folderCount: 0, lastSingleName: '' };
+
+        if (uris.length === 0) {
+            callback(result);
+            return;
+        }
+
+        let pending = uris.length;
+        const done = () => {
+            pending--;
+            if (pending === 0)
+                callback(result);
+        };
+
+        for (const uri of uris) {
+            try {
+                const file = Gio.File.new_for_uri(uri);
+                file.query_info_async(
+                    'standard::type,standard::display-name',
+                    Gio.FileQueryInfoFlags.NONE,
+                    GLib.PRIORITY_DEFAULT,
+                    this._cancellable,
+                    (f, res) => {
+                        try {
+                            const info = f.query_info_finish(res);
+                            const name = info.get_display_name() || f.get_basename();
+                            if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                                result.folderCount++;
+                            else
+                                result.fileCount++;
+                            result.lastSingleName = name;
+                        } catch (e) {
+                            // Missing files and cancellation are expected; report anything else
+                            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND) &&
+                                !e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) {
+                                console.error(`ClipboardAnnouncer: Failed to query file ${uri}: ${e.message}`);
+                            }
+                        }
+                        done();
+                    }
+                );
+            } catch (e) {
+                console.error(`ClipboardAnnouncer: Failed to start file query for ${uri}: ${e.message}`);
+                done();
+            }
+        }
+    }
+
+    // Some clipboards start as a file copy (text/uri-list) and, after a while, are re-offered
+    // as plain text holding just the paths (for example when a clipboard manager or the
+    // file manager hands the clipboard over). This summarizes such text as files, but only
+    // when EVERY line is an absolute path or file:// URI and every one of them exists.
+    // Callers only use it for text that matches the selection last announced as files
+    // (see _lastFilesKey), so a path the user deliberately copies as text stays plain text.
+    // All disk checks are asynchronous. Calls back with a summary object, or null.
+    _summarizeTextAsFiles(text, callback) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+        // Cheap pre-checks first: nothing touches the disk unless every line looks like a path
+        if (lines.length === 0 || lines.length > MAX_FILE_LINES ||
+            !lines.every(l => l.startsWith('/') || l.startsWith('file://'))) {
+            callback(null);
+            return;
+        }
+
+        this._summarizeFiles(text, (result) => {
+            const found = result.fileCount + result.folderCount;
+            callback(found === lines.length ? result : null);
+        });
+    }
+
+    // Milliseconds since the last keyboard or pointer input, or null if it cannot be read
+    _getIdleTimeMs() {
+        try {
+            return Number(global.backend.get_core_idle_monitor().get_idletime());
+        } catch (e) {
+            console.error(`ClipboardAnnouncer: Failed to read idle time: ${e.message}`);
+            return null;
+        }
+    }
+
+    // True if the user did something very recently, so a clipboard change is a deliberate
+    // copy. If the idle time cannot be read, assume it was deliberate.
+    _userWasActiveRecently() {
+        const idleMs = this._getIdleTimeMs();
+        return idleMs === null || idleMs < USER_ACTIVE_WINDOW_MS;
+    }
+
+    // Canonical form of a file selection: sorted, decoded paths without trailing slashes.
+    // A text/uri-list copy and the plain-text version of the same files give the same key.
+    _fileKeyFromText(text) {
+        const paths = [];
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0).slice(0, MAX_FILE_LINES);
+        for (const line of lines) {
+            let path = null;
+            try {
+                if (line.startsWith('file://'))
+                    path = Gio.File.new_for_uri(line).get_path();
+                else if (line.startsWith('/'))
+                    path = line;
+            } catch (e) {
+                console.error(`ClipboardAnnouncer: Failed to normalise ${line}: ${e.message}`);
+            }
+            if (path)
+                paths.push(path.replace(/\/+$/, '') || '/');
+        }
+        return paths.sort().join('\n');
+    }
+
+    // Build the spoken sentence for a file summary (empty string when nothing was found)
+    _buildFileAnnouncement(result, isInspection) {
+        const { fileCount, folderCount, lastSingleName } = result;
+
+        if (fileCount === 1 && folderCount === 0) {
+            return isInspection ? `Clipboard contains file ${lastSingleName}` : `file ${lastSingleName} added to clipboard`;
+        } else if (folderCount === 1 && fileCount === 0) {
+            return isInspection ? `Clipboard contains folder ${lastSingleName}` : `folder ${lastSingleName} added to clipboard`;
+        } else if (fileCount > 0 && folderCount > 0) {
+            return isInspection ? `Clipboard contains ${fileCount} files and ${folderCount} folders` : `${fileCount} files and ${folderCount} folders added to clipboard`;
+        } else if (fileCount > 1) {
+            return isInspection ? `Clipboard contains ${fileCount} files` : `${fileCount} files added to clipboard`;
+        } else if (folderCount > 1) {
+            return isInspection ? `Clipboard contains ${folderCount} folders` : `${folderCount} folders added to clipboard`;
+        }
+
+        return '';
+    }
+
+    // Read an integer setting safely. GSettings aborts the whole shell (uncatchable) when a
+    // key is missing from the schema, so check has_key() first, then clamp to [min, max].
+    _getIntSetting(key, fallback, min, max) {
+        let value = fallback;
+        try {
+            const schema = this._settings?.settings_schema;
+            if (schema && schema.has_key(key))
+                value = this._settings.get_int(key);
+            else
+                console.error(`ClipboardAnnouncer: Setting '${key}' not found, using ${fallback}`);
+        } catch (e) {
+            console.error(`ClipboardAnnouncer: Failed to read ${key}, using ${fallback}: ${e.message}`);
+        }
+        return Math.max(min, Math.min(max, value));
+    }
+
+    // Trim clipboard text to the user-configured maximum for the inspection shortcut
+    _trimForInspection(trimmed) {
+        // 0 or negative would produce an empty message, so the minimum is 1
+        const maxChars = this._getIntSetting('max-trim-length', DEFAULT_TRIM_LENGTH, 1, MAX_TRIM_LENGTH);
+
+        // trimEnd(): a cut that lands after whitespace should not leave a trailing space
+        return trimmed.length > maxChars ? trimmed.substring(0, maxChars).trimEnd() : trimmed;
+    }
+
+    // Whether identical consecutive copies should be announced again.
+    // Defaults to true. Reads the optional 'announce-repeat-copies' setting only if the
+    _repeatAnnouncementsEnabled() {
+        try {
+            const schema = this._settings?.settings_schema;
+            if (schema && schema.has_key('announce-repeat-copies'))
+                return this._settings.get_boolean('announce-repeat-copies');
+        } catch (e) {
+            console.error(`ClipboardAnnouncer: Failed to read announce-repeat-copies: ${e.message}`);
+        }
+        return true;
+    }
+
+    // True if this content should be silently ignored as a duplicate event.
+    // Strict mode (setting = false): any identical content is a duplicate (old behavior).
+    // Default mode: only identical content arriving within DUPLICATE_WINDOW_US of the
+    // previous event is a duplicate, so a deliberate second copy is announced again.
+    _isDuplicate(content) {
+        const now = GLib.get_monotonic_time();
+        const strict = !this._repeatAnnouncementsEnabled();
+        const isDuplicate = content === this._lastClipboardContent &&
+            (strict || (now - this._lastEventTime) < DUPLICATE_WINDOW_US);
+
+        this._lastClipboardContent = content;
+        // Sliding window: a burst of re-ownership events stays suppressed as a whole
+        this._lastEventTime = now;
+        return isDuplicate;
+    }
+
+    //Handles the clipboard ownership change by mimetype categories
     _handleClipboardChange() {
         if (!this._active || !this._clipboard || !this._cancellable) return;
 
         const generation = ++this._readGeneration;
 
         this._checkMimeCategory((category) => {
-            if (!this._active || generation !== this._readGeneration || (this._cancellable && this._cancellable.is_cancelled())) return;
+            if (!this._isCurrent(generation)) return;
 
             if (category === 'empty') {
                 this._lastClipboardContent = '';
+                this._lastFilesKey = '';
                 return;
             }
 
             if (category === 'image') {
                 this._lastClipboardContent = '';
+                this._lastFilesKey = '';
                 this._speakFeedback("Image added to clipboard");
                 return;
             }
 
             if (category === 'binary') {
                 this._lastClipboardContent = '';
+                this._lastFilesKey = '';
                 this._speakFeedback("Unknown binary added to clipboard");
                 return;
             }
 
-            this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (clipboard, text) => {
-                if (!this._active || generation !== this._readGeneration || (this._cancellable && this._cancellable.is_cancelled())) return;
+            if (category === 'files') {
+                this._readFileListText(generation, (text) => {
+                    if (!this._isCurrent(generation)) return;
 
-                if (!text || text === this._lastClipboardContent) {
-                    return;
-                }
-                this._lastClipboardContent = text;
+                    // Could not read the list at all: still tell the user something was copied
+                    if (!text) {
+                        this._speakFeedback("files added to clipboard");
+                        return;
+                    }
 
-                this._processClipboardText(text, false, (announcement) => {
-                    if (!this._active || generation !== this._readGeneration) return;
-                    this._speakFeedback(announcement);
+                    if (this._isDuplicate(text)) return;
+
+                    // Remember what was announced so a later plain-text version of the
+                    // same files is recognised as the same selection
+                    this._lastFilesKey = this._fileKeyFromText(text);
+
+                    this._summarizeFiles(text, (result) => {
+                        if (!this._isCurrent(generation)) return;
+                        this._speakFeedback(this._buildFileAnnouncement(result, false) || "files added to clipboard");
+                    });
                 });
+                return;
+            }
+
+            // category === 'text'
+            this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
+                if (!this._isCurrent(generation)) return;
+
+                if (!text) return;
+                if (this._isDuplicate(text)) return;
+
+                // Plain text that is exactly the selection we already announced as files may be
+                // the same clipboard re-offered as text (the files were converted). That only
+                // counts when the user is idle: if they just pressed a key or clicked, they
+                // copied this text on purpose (for example typed a folder path in an editor and
+                // copied it), so it is announced as text and remembered as text.
+                if (this._lastFilesKey &&
+                    this._fileKeyFromText(text) === this._lastFilesKey &&
+                    !this._userWasActiveRecently())
+                    return;
+
+                this._lastFilesKey = '';
+                this._speakFeedback("text added to clipboard");
             });
         });
     }
 
-    //Handles clipboard inspection via the keyboard shortcut, mymetype categories and _processClipboardText    
+    //Handles clipboard inspection via the keyboard shortcut
     _inspectClipboard() {
         if (!this._active || !this._clipboard) return;
 
         const generation = ++this._readGeneration;
 
         this._checkMimeCategory((category) => {
-            if (!this._active || generation !== this._readGeneration) return;
+            if (!this._isCurrent(generation)) return;
 
             if (category === 'empty') {
                 this._speakFeedback("clipboard is empty");
@@ -299,18 +536,48 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 return;
             }
 
-            this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (clipboard, text) => {
-                if (!this._active || generation !== this._readGeneration) return;
+            if (category === 'files') {
+                this._readFileListText(generation, (text) => {
+                    if (!this._isCurrent(generation)) return;
+
+                    if (!text) {
+                        this._speakFeedback("Clipboard contains files");
+                        return;
+                    }
+
+                    this._summarizeFiles(text, (result) => {
+                        if (!this._isCurrent(generation)) return;
+                        this._speakFeedback(this._buildFileAnnouncement(result, true) || "Clipboard contains files");
+                    });
+                });
+                return;
+            }
+
+            // category === 'text'
+            this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
+                if (!this._isCurrent(generation)) return;
 
                 if (!text || text.trim() === '') {
                     this._speakFeedback("clipboard is empty");
                     return;
                 }
 
-                this._processClipboardText(text, true, (announcement) => {
-                    if (!this._active || generation !== this._readGeneration) return;
-                    this._speakFeedback(announcement);
-                });
+                // If this text is the selection last announced as files (the clipboard was
+                // converted to plain text), describe it as files like it was at first.
+                // Any other text is read out as text, even when it looks like a path.
+                if (this._lastFilesKey && this._fileKeyFromText(text) === this._lastFilesKey) {
+                    this._summarizeTextAsFiles(text, (result) => {
+                        if (!this._isCurrent(generation)) return;
+
+                        // Files since moved or deleted: fall back to reading the text
+                        this._speakFeedback(result
+                            ? (this._buildFileAnnouncement(result, true) || "Clipboard contains files")
+                            : this._trimForInspection(text.trim()));
+                    });
+                    return;
+                }
+
+                this._speakFeedback(this._trimForInspection(text.trim()));
             });
         });
     }
@@ -318,12 +585,15 @@ export default class ClipboardAnnouncerExtension extends Extension {
     // Send speech feedback strings to Speech Dispatcher using user-configured speech rate
     _speakFeedback(message) {
         if (!this._active || !this._settings) return;
+        if (!message || message.trim().length === 0) return;
 
-        const rate = this._settings.get_int('speech-rate').toString();
-        
+        // spd-say accepts -100..100; clamp so an out-of-range setting cannot break speech
+        const rate = this._getIntSetting('speech-rate', 0, -100, 100).toString();
+
         try {
             let proc = new Gio.Subprocess({
-                argv: ['spd-say', '-P', 'notification', '-r', rate, message],
+                //  '--' ends option parsing, so a message starting with '-' is read aloud
+                argv: ['spd-say', '-P', 'notification', '-r', rate, '--', message],
                 flags: Gio.SubprocessFlags.NONE,
             });
             proc.init(null);
@@ -331,7 +601,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 try {
                     p.wait_finish(res);
                 } catch (e) {
-                    // Handled
+                    console.error(`ClipboardAnnouncer: spd-say wait failed: ${e.message}`);
                 }
             });
         } catch (e) {
