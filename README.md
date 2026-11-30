@@ -58,6 +58,33 @@ Enable the extension using Extension Manager or via terminal:
 
 ```gnome-extensions enable clipboard-announcer@accessibility.local```
 
+Helpful Wayland Orca tips:
+
+1. Orca does not work perfectly in Wayland yet, so it's useful to have a reset script tied to a keyboard shortcut, I use the below script, which you can copy and save, then give it execute permissions:
+
+`chmod +x name-of-script.sh`
+
+```
+#!/bin/bash
+pkill -9 -u "$USER" -x orca
+pkill -9 -u "$USER" -f 'speech-dispatcher'
+pkill -9 -u "$USER" -x 'sd_.*'
+sleep 1
+speech-dispatcher --spawn
+sleep 1
+# spd-say -r 60 "speech reset" >/dev/null 2>&1
+setsid orca >/dev/null 2>&1 &
+```
+Go to settings > Keyboard > Keyboard Shortcuts > Custom Keyboard Shortcuts
+
+Add a new shortcut and call it what you want, in the command field enter the full path to the script e.g. /home/YOUR_USER_NAME/Scripts/name-of-script.sh
+
+Choose a keyboard shortcut and press add.
+
+2. Flat review copy: Flat review copy commands won't work, but you can use the Show flat review contents option instead, which will bring up a window of the flat review contents as text that you can copy.
+
+Go to Orca settings > Commands > Flat Review > Show Flat Review Contents and set a shortcut for it.
+
 License: This project is licensed under the GNU General Public License v3.0.
 
 About: This extension was built using the help of AI tools, but has been checked and edited by the author.
