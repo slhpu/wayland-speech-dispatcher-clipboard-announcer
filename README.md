@@ -14,9 +14,7 @@ On-demand clipboard inspection shortcut to read current clipboard contents or it
 
 By default this keyboard shortcut is; 
 
-```
-Ctrl + Super + C
-```
+`Ctrl + Super + C`
 
 This can be changed in the preferences.
 
