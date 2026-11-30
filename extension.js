@@ -554,12 +554,11 @@ export default class ClipboardAnnouncerExtension extends Extension {
         const trimmed = text.trim();
 
         if (this._strictPrivacyEnabled()) {
-           const count = trimmed.length;
-           return count === 1
+           //const count = trimmed.length;
+           //return //count === 1
                 //? 'Clipboard contains 1 character of text'
                 //: `Clipboard contains ${count} characters of text`;
-                ? 'Clipboard contains sensitive information'
-                : `Clipboard contains sensitive information`;
+             return 'Clipboard contains sensitive information';
         }
 
         return this._trimForInspection(trimmed);
