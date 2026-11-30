@@ -67,7 +67,19 @@ sudo apt update && sudo apt install git
 git clone https://github.com/slhpu/wayland-speech-dispatcher-clipboard-announcer.git ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local
 ```
 
-The schemas file should already be compiled in the schemas folder, you can check for it by looking for gschemas.compiled in the schemas folder, if it is not their or the extension errors, delete the file and compile the schema.
+The schemas file should already be compiled in the schemas folder, you can check for it by looking for gschemas.compiled in the schemas folder, run the following command
+
+```
+ls ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/
+```
+
+You should see the following output:
+
+```
+gschemas.compiled  org.gnome.shell.extensions.clipboard-announcer.gschema.xml
+```
+
+if `gschemas.compiled` is not their, compile the schema.
 
 ```
 glib-compile-schemas ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/
