@@ -261,6 +261,9 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
         // Keep the settings object alive for as long as the window exists
         window._settings = settings;
 
+        // Signal handler ids to disconnect when the window closes
+        const signalIds = [];
+
         // A page title and icon are what libadwaita shows in the view switcher / search
         const page = new Adw.PreferencesPage({
             title: 'General',
@@ -309,13 +312,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
         });
 
         // Keep the button in step with changes made elsewhere (dconf, another window)
-        const shortcutChangedId = settings.connect('changed::inspect-shortcut', syncDeleteButton);
-
-        // Disconnect when the window closes so the handler does not outlive its widgets
-        window.connect('close-request', () => {
-            settings.disconnect(shortcutChangedId);
-            return false;
-        });
+        signalIds.push(settings.connect('changed::inspect-shortcut', syncDeleteButton));
 
         groupShortcut.add(inspectShortcutKeyBoard);
         page.add(groupShortcut);
@@ -402,6 +399,73 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
             page.add(repeatGroup);
         }
 
+        // Strict privacy mode
+        if (settings.settings_schema.has_key('strict-privacy-mode')) {
+            const privacyGroup = new Adw.PreferencesGroup({
+                title: 'Privacy Mode'
+            });
+
+            const privacyRow = new Adw.SwitchRow({
+                title: 'Strict Privacy Mode',
+                subtitle: 'Announce only the character count of clipboard text during inspection instead of reading the contents aloud'
+            });
+
+            settings.bind('strict-privacy-mode', privacyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+            privacyGroup.add(privacyRow);
+
+            if (settings.settings_schema.has_key('privacy-shortcut')) {
+                // Icon-only button that clears the privacy shortcut; flat style fits a group header
+                const deletePrivacyButton = new Gtk.Button({
+                    icon_name: 'edit-delete-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    hexpand: false,
+                    vexpand: false,
+                    tooltip_text: 'Delete privacy mode toggle shortcut'
+                });
+                // Icon-only buttons need an explicit accessible label for screen readers
+                deletePrivacyButton.update_property(
+                    [Gtk.AccessibleProperty.LABEL],
+                    ['Delete privacy mode toggle shortcut']
+                );
+
+                const privacyShortcutRow = new ShortcutSettingWidget(
+                    settings,
+                    'privacy-shortcut',
+                    'Toggle Privacy Mode Shortcut',
+                    'Press Enter to set or change shortcut'
+                );
+
+                // The delete button is only useful while a shortcut is actually set
+                const syncPrivacyDeleteButton = () => {
+                    deletePrivacyButton.visible = privacyShortcutRow.isAcceleratorSet();
+                };
+                syncPrivacyDeleteButton();
+
+                deletePrivacyButton.connect('clicked', () => {
+                    privacyShortcutRow.resetAccelerator();
+                    // The button hides itself now, so move focus to the shortcut row instead of
+                    // letting it fall to nowhere (important for keyboard and screen reader users)
+                    privacyShortcutRow.grab_focus();
+                });
+
+                // Keep the button in step with changes made elsewhere (dconf, another window)
+                signalIds.push(settings.connect('changed::privacy-shortcut', syncPrivacyDeleteButton));
+
+                privacyGroup.set_header_suffix(deletePrivacyButton);
+                privacyGroup.add(privacyShortcutRow);
+            }
+
+            page.add(privacyGroup);
+        }
+
+        // Disconnect when the window closes so the handlers do not outlive their widgets
+        window.connect('close-request', () => {
+            signalIds.forEach(id => settings.disconnect(id));
+            return false;
+        });
+
         window.add(page);
     }
 }
+
