@@ -16,6 +16,16 @@
     <key name="announce-repeat-copies" type="b">
       <default>true</default>
     </key>
+    <key name="strict-privacy-mode" type="b">
+      <default>false</default>
+      <summary>Strict privacy mode for clipboard inspection</summary>
+      <description>When enabled, the inspection shortcut announces only the character count of clipboard text instead of reading the text aloud.</description>
+    </key>
+    <key name="privacy-shortcut" type="as">
+      <default>['&lt;Control&gt;&lt;Super&gt;p']</default>
+      <summary>Toggle strict privacy mode</summary>
+      <description>Keyboard shortcut to toggle strict privacy mode on or off.</description>
+    </key>
   </schema>
 </schemalist>
 
