@@ -22,6 +22,12 @@ Preferences slider to adjust the voice rate, set to 50 by default.
 
 Spin button in the preferences to adjust the inspect clipboard announcement for number of text characters.
 
+Strict privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
+
+This is;
+
+`Ctrl + Super + P` By default.
+
 Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
 
 Installation: 
