@@ -12,7 +12,11 @@ Automatic speech notifications when text, files, folders, image binary data or u
 
 On-demand clipboard inspection shortcut to read current clipboard contents or item counts.
 
-By default this keyboard shortcut is; `Ctrl + Super + C`
+By default this keyboard shortcut is; 
+
+```
+Ctrl + Super + C
+```
 
 This can be changed in the preferences.
 
@@ -28,41 +32,64 @@ First install the Gnome Extension Manager
 
 On fedora 44/45 via flatpak
 
-`flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`
+```
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
 
 You can then search the software store for the gnome extension manager or run
 
-`flatpak install flathub com.mattjakeman.ExtensionManager`
+```
+flatpak install flathub com.mattjakeman.ExtensionManager
+```
 
 On Ubuntu 26.04 run
 
-`sudo apt update && sudo apt install gnome-shell-extension-manager`
+```
+sudo apt update && sudo apt install gnome-shell-extension-manager
+```
 
 Next, clone or download this repository into your local GNOME extensions directory:
 
 Before you run the below command, ensure you have git installed.
 
-`sudo dnf install git` on fedora.
+On fedora.
 
-`sudo apt update && sudo apt install git` on Ubuntu.
+```
+sudo dnf install git
+```
 
-```git clone https://github.com/slhpu/wayland-speech-dispatcher-clipboard-announcer.git ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local```
+On Ubuntu.
+
+
+```
+sudo apt update && sudo apt install git
+``` 
+
+```
+git clone https://github.com/slhpu/wayland-speech-dispatcher-clipboard-announcer.git ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local
+```
 
 The schemas file should already be compiled in the schemas folder, you can check for it by looking for gschemas.compiled in the schemas folder, if it is not their or the extension errors, delete the file and compile the schema.
 
-```glib-compile-schemas ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/```
+```
+glib-compile-schemas ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/
+```
 
 Restart GNOME Shell or log out and back in.
 
 Enable the extension using Extension Manager or via terminal: 
 
-```gnome-extensions enable clipboard-announcer@accessibility.local```
+```
+gnome-extensions enable clipboard-announcer@accessibility.local
+```
 
 Helpful Wayland Orca tips:
 
 1. Orca does not work perfectly in Wayland yet, so it's useful to have a reset script tied to a keyboard shortcut, I use the below script, which you can copy and save, then give it execute permissions:
 
-`chmod +x name-of-script.sh`
+```
+chmod +x name-of-script.sh
+```
 
 ```
 #!/bin/bash
