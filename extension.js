@@ -21,6 +21,9 @@ const FILES_KEY_LIFETIME_US = 5 * 60 * 1000 * 1000;
 // converted to plain text if the user has had no keyboard or pointer input for this long.
 // A deliberate copy (Ctrl+C, context menu) always happens within a moment of input.
 const USER_ACTIVE_WINDOW_MS = 2000;
+// Any scheme:// URI, and the subset that is a web link rather than a file location
+const URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
+const WEB_LINK_RE = /^(https?|ftp):\/\//i;
 const DEFAULT_TRIM_LENGTH = 50;
 const MAX_TRIM_LENGTH = 1000;
 
@@ -280,22 +283,22 @@ export default class ClipboardAnnouncerExtension extends Extension {
        timedOut  true if some queries were still pending after FILE_QUERY_TIMEOUT_MS
      */  
     _summarizeFiles(text, callback) {
-        // Anything that is not an absolute path or file:// URI (comments, other schemes)
-        // is not a local file entry
+        // File entries are absolute paths or URIs of any file-like scheme (file://, smb://,
+        // mtp://, ...). Comments and web links are not file entries.
         const entries = text.split(/\r?\n/)
             .map(l => l.trim())
-            .filter(l => l.startsWith('file://') || l.startsWith('/'));
+            .filter(l => this._isFileEntry(l));
 
         const uris = [];
         for (const line of entries.slice(0, MAX_FILE_LINES)) {
-            if (line.startsWith('file://')) {
-                uris.push(line);
-            } else {
+            if (line.startsWith('/')) {
                 try {
                     uris.push(GLib.filename_to_uri(line, null));
                 } catch (e) {
                     uris.push(`file://${line}`);
                 }
+            } else {
+                uris.push(line);
             }
         }
 
@@ -379,6 +382,18 @@ export default class ClipboardAnnouncerExtension extends Extension {
         }
     }
 
+    // True for an absolute path or a non-web URI such as file://, smb:// or mtp://
+    _isFileEntry(line) {
+        return line.startsWith('/') || (URI_SCHEME_RE.test(line) && !WEB_LINK_RE.test(line));
+    }
+
+    // True if the list is made only of web links (some apps offer copied links as text/uri-list),
+    // ignoring blank lines and # comments. Those are text, not files.
+    _isWebLinkList(text) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith('#'));
+        return lines.length > 0 && lines.every(l => WEB_LINK_RE.test(l));
+    }
+
     /* Some clipboards start as a file copy (text/uri-list) and, after a while, are re-offered
        as plain text holding just the paths (for example when a clipboard manager or the
        file manager hands the clipboard over). This summarizes such text as files, but only
@@ -392,7 +407,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         // Cheap pre-checks first: nothing touches the disk unless every line looks like a path
         if (lines.length === 0 || lines.length > MAX_KEY_LINES ||
-            !lines.every(l => l.startsWith('/') || l.startsWith('file://'))) {
+            !lines.every(l => this._isFileEntry(l))) {
             callback(null);
             return;
         }
@@ -442,6 +457,8 @@ export default class ClipboardAnnouncerExtension extends Extension {
                     path = Gio.File.new_for_uri(line).get_path();
                 else if (line.startsWith('/'))
                     path = line;
+                else if (this._isFileEntry(line))
+                    path = line; // non-local URI (smb://, mtp://, ...): compare as written
             } catch (e) {
                 console.error(`ClipboardAnnouncer: Failed to normalise ${line}: ${e.message}`);
             }
@@ -476,9 +493,12 @@ export default class ClipboardAnnouncerExtension extends Extension {
     _buildFileAnnouncement(result, isInspection) {
         const { fileCount, folderCount, lastSingleName, overflow = 0, timedOut = false, total = 0 } = result;
 
-        // The files/folders breakdown is incomplete (very large copy or a slow mount), so give
-        // the total without claiming what kinds of items they are
-        if ((overflow > 0 || timedOut) && total > 0) {
+        // Some examined entries could not be queried (deleted, no permission, ...)
+        const unresolved = (fileCount + folderCount) < (total - overflow);
+
+        // The files/folders breakdown is incomplete (very large copy, a slow mount or entries
+        // that could not be read), so give the total without claiming what kinds of items they are
+        if ((overflow > 0 || timedOut || unresolved) && total > 0) {
             const noun = total === 1 ? 'item' : 'items';
             return isInspection ? `Clipboard contains ${total} ${noun}` : `${total} ${noun} added to clipboard`;
         }
@@ -535,7 +555,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return true;
     }
 
-    // Whether strict privacy mode is active (inspection announces character count only).
+    // Whether strict privacy mode is active (inspection does not read the clipboard text aloud).
     // Defaults to false.
     _strictPrivacyEnabled() {
         try {
@@ -548,17 +568,21 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return false;
     }
 
-    // What to say for text found on the clipboard during inspection: the text itself, or only
-    // sensitive information in strict privacy mode, meant for passwords and other sensitive onformation
+    // What to say for text found on the clipboard during inspection: the text itself, or a generic
+    // notice in strict privacy mode (meant for passwords and other sensitive information).
+    // To announce the character count instead, uncomment the count lines below and comment out
+    // the generic return.
     _describeTextForInspection(text) {
         const trimmed = text.trim();
 
         if (this._strictPrivacyEnabled()) {
-           //const count = trimmed.length;
-           //return //count === 1
-                //? 'Clipboard contains 1 character of text'
-                //: `Clipboard contains ${count} characters of text`;
-             return 'Clipboard contains sensitive information';
+            // To announce the character count instead, remove the leading // from the next four
+            // lines and comment out the generic return below.
+            // const count = trimmed.length;
+            // return count === 1
+            //     ? 'Clipboard contains 1 character of text'
+            //     : `Clipboard contains ${count} characters of text`;
+            return 'Clipboard contains sensitive information';
         }
 
         return this._trimForInspection(trimmed);
@@ -632,6 +656,14 @@ export default class ClipboardAnnouncerExtension extends Extension {
                         return;
                     }
 
+                    // Copied web links offered as a URI list are text, not files
+                    if (this._isWebLinkList(text)) {
+                        this._rememberFilesKey('');
+                        if (this._isDuplicate(text)) return;
+                        this._speakFeedback("text added to clipboard");
+                        return;
+                    }
+
                     if (this._isDuplicate(text)) return;
 
                     // Remember what was announced so a later plain-text version of the
@@ -650,7 +682,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
             this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
                 if (!this._isCurrent(generation)) return;
 
-                if (!text) return;
+                if (!text || text.trim() === '') return;
                 if (this._isDuplicate(text)) return;
 
                 /* Plain text that is exactly the selection we already announced as files may be
@@ -704,6 +736,12 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     if (!text) {
                         this._speakFeedback("Clipboard contains files");
+                        return;
+                    }
+
+                    // Copied web links offered as a URI list are text, not files
+                    if (this._isWebLinkList(text)) {
+                        this._speakFeedback(this._describeTextForInspection(text));
                         return;
                     }
 
