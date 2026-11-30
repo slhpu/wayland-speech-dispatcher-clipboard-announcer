@@ -8,8 +8,15 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Identical copies closer together than this count as one event (re-ownership noise)
 const DUPLICATE_WINDOW_US = 750 * 1000;
-// Upper bound on file entries examined per clipboard event
+// Upper bound on file entries examined (stat'd) per clipboard event; any extra entries are
+// still counted and announced as part of the total
 const MAX_FILE_LINES = 200;
+// Upper bound on lines compared when matching a plain-text clipboard to a file selection
+const MAX_KEY_LINES = 5000;
+// Give up waiting for slow or stale mounts after this long and announce what is known
+const FILE_QUERY_TIMEOUT_MS = 3000;
+// How long an announced file selection is remembered for recognising a plain-text echo of it
+const FILES_KEY_LIFETIME_US = 5 * 60 * 1000 * 1000;
 // Text that equals the last announced file selection is only treated as that selection being
 // converted to plain text if the user has had no keyboard or pointer input for this long.
 // A deliberate copy (Ctrl+C, context menu) always happens within a moment of input.
@@ -34,6 +41,8 @@ export default class ClipboardAnnouncerExtension extends Extension {
         this._lastEventTime = 0;
         // Canonical key (sorted paths) of the last file selection announced as files
         this._lastFilesKey = '';
+        this._lastFilesKeyTime = 0;
+        this._summaryTimeoutIds = new Set();
         this._readGeneration = 0;
         this._timeoutId = 0;
         this._startupTimeoutId = 0;
@@ -49,39 +58,55 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         this._cancellable = new Gio.Cancellable();
 
-        // Register custom keyboard shortcut to inspect current clipboard contents on demand.
-        // not ActionMode.ALL, which also covers the lock screen and would let anyone
-        // at a locked machine have the clipboard read aloud.
-        Main.wm.addKeybinding(
-            'inspect-shortcut',
-            this._settings,
-            Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
-            () => this._inspectClipboard()
-        );
+        /* Register custom keyboard shortcut to inspect current clipboard contents on demand.
+         Limited to normal, overview and popup modes, not ActionMode.ALL, which also covers
+         the lock screen and would let anyone at a locked machine have the clipboard read aloud.
+         A missing schema key would abort the whole shell, so check for it first.
+        */
+        if (this._settings.settings_schema?.has_key('inspect-shortcut')) {
+            Main.wm.addKeybinding(
+                'inspect-shortcut',
+                this._settings,
+                Meta.KeyBindingFlags.NONE,
+                Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+                () => this._inspectClipboard()
+            );
+            this._hasInspectKeybinding = true;
+        } else {
+            console.error("ClipboardAnnouncer: Setting 'inspect-shortcut' not found, inspect shortcut disabled");
+            this._hasInspectKeybinding = false;
+        }
+
+        // Register custom keyboard shortcut to toggle strict privacy mode on demand.
+        if (this._settings.settings_schema?.has_key('privacy-shortcut')) {
+            Main.wm.addKeybinding(
+                'privacy-shortcut',
+                this._settings,
+                Meta.KeyBindingFlags.NONE,
+                Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
+                () => this._toggleStrictPrivacy()
+            );
+            this._hasPrivacyKeybinding = true;
+        } else {
+            this._hasPrivacyKeybinding = false;
+        }
 
         // Listen for selection owner changes (monitor clipboard update events)
         this._selectionOwnerId = this._selection.connect('owner-changed', (selection, type, _owner) => {
             if (!this._active) return;
-        
-        /*Catch block to check when an unknown clipboard actor is changing ownershipp of the clipboard
-        contents and you want to find it, uncomment the below lines and run journalctl after you notice
-        the culprit act
-        */
-        
-          //  if (type === Meta.SelectionType.SELECTION_CLIPBOARD) {
-          //      const mt = this._selection.get_mimetypes(type) || [];
-          //      console.log(`ClipboardAnnouncer: owner-changed owner=${_owner} mimes=${mt.join(',')}`);
-          //  }
-            
-            if (type === Meta.SelectionType.SELECTION_CLIPBOARD) {
-            
-            if (!ClipboardAnnouncerExtension._hasBooted) {
-                return;
-            }
 
-                this._queueClipboardChange();
-            }
+            /* To find an unknown clipboard actor that keeps taking over the clipboard,
+             uncomment the lines below and watch journalctl when it happens:
+            */ 
+             //if (type === Meta.SelectionType.SELECTION_CLIPBOARD) {
+             //    const mt = this._selection.get_mimetypes(type) || [];
+             //    console.log(`ClipboardAnnouncer: owner-changed owner=${_owner} mimes=${mt.join(',')}`);
+             //}
+
+            if (type !== Meta.SelectionType.SELECTION_CLIPBOARD) return;
+            if (!ClipboardAnnouncerExtension._hasBooted) return;
+
+            this._queueClipboardChange();
         });
     }
 
@@ -112,8 +137,23 @@ export default class ClipboardAnnouncerExtension extends Extension {
             this._startupTimeoutId = 0;
         }
 
-        // Remove shortcut keybinding mapping
-        Main.wm.removeKeybinding('inspect-shortcut');
+        // Stop any file-query timeouts that are still waiting
+        if (this._summaryTimeoutIds) {
+            for (const id of this._summaryTimeoutIds)
+                GLib.source_remove(id);
+            this._summaryTimeoutIds.clear();
+        }
+
+        // Remove shortcut keybinding mappings
+        if (this._hasInspectKeybinding) {
+            Main.wm.removeKeybinding('inspect-shortcut');
+            this._hasInspectKeybinding = false;
+        }
+
+        if (this._hasPrivacyKeybinding) {
+            Main.wm.removeKeybinding('privacy-shortcut');
+            this._hasPrivacyKeybinding = false;
+        }
 
         this._settings = null;
         this._clipboard = null;
@@ -232,29 +272,41 @@ export default class ClipboardAnnouncerExtension extends Extension {
         tryMimes(['text/uri-list', 'x-special/gnome-copied-files']);
     }
 
-    // Count files and folders asynchronously so slow or stale mounts cannot
-    // freeze the shell. Calls back with { fileCount, folderCount, lastSingleName }.
+    /* Count files and folders asynchronously so slow or stale mounts cannot freeze the shell.
+       Calls back exactly once with:
+       { fileCount, folderCount, lastSingleName, overflow, timedOut, total }
+       total     every local file entry in the list
+       overflow  entries beyond MAX_FILE_LINES that were counted but not examined
+       timedOut  true if some queries were still pending after FILE_QUERY_TIMEOUT_MS
+     */  
     _summarizeFiles(text, callback) {
-        const lines = text.split(/\r?\n/)
+        // Anything that is not an absolute path or file:// URI (comments, other schemes)
+        // is not a local file entry
+        const entries = text.split(/\r?\n/)
             .map(l => l.trim())
-            .filter(l => l.length > 0)
-            .slice(0, MAX_FILE_LINES);
+            .filter(l => l.startsWith('file://') || l.startsWith('/'));
 
         const uris = [];
-        for (const line of lines) {
+        for (const line of entries.slice(0, MAX_FILE_LINES)) {
             if (line.startsWith('file://')) {
                 uris.push(line);
-            } else if (line.startsWith('/')) {
+            } else {
                 try {
                     uris.push(GLib.filename_to_uri(line, null));
                 } catch (e) {
                     uris.push(`file://${line}`);
                 }
             }
-            // Anything else (comments, other schemes) is not a local file entry
         }
 
-        const result = { fileCount: 0, folderCount: 0, lastSingleName: '' };
+        const result = {
+            fileCount: 0,
+            folderCount: 0,
+            lastSingleName: '',
+            overflow: entries.length - uris.length,
+            timedOut: false,
+            total: entries.length
+        };
 
         if (uris.length === 0) {
             callback(result);
@@ -262,10 +314,35 @@ export default class ClipboardAnnouncerExtension extends Extension {
         }
 
         let pending = uris.length;
+        let finished = false;
+        let timeoutId = 0;
+
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            // disable() may already have removed the timeout; only remove it if still tracked
+            if (timeoutId) {
+                if (this._summaryTimeoutIds?.delete(timeoutId))
+                    GLib.source_remove(timeoutId);
+                timeoutId = 0;
+            }
+            callback(result);
+        };
+
+        // A hung mount must not silence the announcement: report what is known after a while
+        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, FILE_QUERY_TIMEOUT_MS, () => {
+            this._summaryTimeoutIds?.delete(timeoutId);
+            timeoutId = 0;
+            result.timedOut = true;
+            finish();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._summaryTimeoutIds?.add(timeoutId);
+
         const done = () => {
             pending--;
             if (pending === 0)
-                callback(result);
+                finish();
         };
 
         for (const uri of uris) {
@@ -302,25 +379,33 @@ export default class ClipboardAnnouncerExtension extends Extension {
         }
     }
 
-    // Some clipboards start as a file copy (text/uri-list) and, after a while, are re-offered
-    // as plain text holding just the paths (for example when a clipboard manager or the
-    // file manager hands the clipboard over). This summarizes such text as files, but only
-    // when EVERY line is an absolute path or file:// URI and every one of them exists.
-    // Callers only use it for text that matches the selection last announced as files
-    // (see _lastFilesKey), so a path the user deliberately copies as text stays plain text.
-    // All disk checks are asynchronous. Calls back with a summary object, or null.
+    /* Some clipboards start as a file copy (text/uri-list) and, after a while, are re-offered
+       as plain text holding just the paths (for example when a clipboard manager or the
+       file manager hands the clipboard over). This summarizes such text as files, but only
+       when EVERY line is an absolute path or file:// URI and every one of them exists.
+       Callers only use it for text that matches the selection last announced as files
+       (see _lastFilesKey), so a path the user deliberately copies as text stays plain text.
+       All disk checks are asynchronous. Calls back with a summary object, or null.
+     */  
     _summarizeTextAsFiles(text, callback) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
 
         // Cheap pre-checks first: nothing touches the disk unless every line looks like a path
-        if (lines.length === 0 || lines.length > MAX_FILE_LINES ||
+        if (lines.length === 0 || lines.length > MAX_KEY_LINES ||
             !lines.every(l => l.startsWith('/') || l.startsWith('file://'))) {
             callback(null);
             return;
         }
 
         this._summarizeFiles(text, (result) => {
-            const found = result.fileCount + result.folderCount;
+            // A timed-out check cannot confirm the files still exist, so do not trust it
+            if (result.timedOut) {
+                callback(null);
+                return;
+            }
+
+            // Entries beyond the examined limit count as present
+            const found = result.fileCount + result.folderCount + result.overflow;
             callback(found === lines.length ? result : null);
         });
     }
@@ -346,7 +431,10 @@ export default class ClipboardAnnouncerExtension extends Extension {
     // A text/uri-list copy and the plain-text version of the same files give the same key.
     _fileKeyFromText(text) {
         const paths = [];
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0).slice(0, MAX_FILE_LINES);
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+        // Too many entries to compare cheaply: treat as not matchable
+        if (lines.length > MAX_KEY_LINES)
+            return '';
         for (const line of lines) {
             let path = null;
             try {
@@ -363,9 +451,37 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return paths.sort().join('\n');
     }
 
+    // Remember the file selection that was just announced, so a later plain-text version of
+    // the same files is recognised as the same selection
+    _rememberFilesKey(key) {
+        this._lastFilesKey = key;
+        this._lastFilesKeyTime = key ? GLib.get_monotonic_time() : 0;
+    }
+
+    // True if text is exactly the file selection announced within FILES_KEY_LIFETIME_US
+    _matchesLastFiles(text) {
+        if (!this._lastFilesKey)
+            return false;
+
+        if (GLib.get_monotonic_time() - this._lastFilesKeyTime > FILES_KEY_LIFETIME_US) {
+            this._lastFilesKey = '';
+            this._lastFilesKeyTime = 0;
+            return false;
+        }
+
+        return this._fileKeyFromText(text) === this._lastFilesKey;
+    }
+
     // Build the spoken sentence for a file summary (empty string when nothing was found)
     _buildFileAnnouncement(result, isInspection) {
-        const { fileCount, folderCount, lastSingleName } = result;
+        const { fileCount, folderCount, lastSingleName, overflow = 0, timedOut = false, total = 0 } = result;
+
+        // The files/folders breakdown is incomplete (very large copy or a slow mount), so give
+        // the total without claiming what kinds of items they are
+        if ((overflow > 0 || timedOut) && total > 0) {
+            const noun = total === 1 ? 'item' : 'items';
+            return isInspection ? `Clipboard contains ${total} ${noun}` : `${total} ${noun} added to clipboard`;
+        }
 
         if (fileCount === 1 && folderCount === 0) {
             return isInspection ? `Clipboard contains file ${lastSingleName}` : `file ${lastSingleName} added to clipboard`;
@@ -408,7 +524,6 @@ export default class ClipboardAnnouncerExtension extends Extension {
     }
 
     // Whether identical consecutive copies should be announced again.
-    // Defaults to true. Reads the optional 'announce-repeat-copies' setting only if the
     _repeatAnnouncementsEnabled() {
         try {
             const schema = this._settings?.settings_schema;
@@ -420,10 +535,51 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return true;
     }
 
-    // True if this content should be silently ignored as a duplicate event.
-    // Strict mode (setting = false): any identical content is a duplicate (old behavior).
-    // Default mode: only identical content arriving within DUPLICATE_WINDOW_US of the
-    // previous event is a duplicate, so a deliberate second copy is announced again.
+    // Whether strict privacy mode is active (inspection announces character count only).
+    // Defaults to false.
+    _strictPrivacyEnabled() {
+        try {
+            const schema = this._settings?.settings_schema;
+            if (schema && schema.has_key('strict-privacy-mode'))
+                return this._settings.get_boolean('strict-privacy-mode');
+        } catch (e) {
+            console.error(`ClipboardAnnouncer: Failed to read strict-privacy-mode: ${e.message}`);
+        }
+        return false;
+    }
+
+    // What to say for text found on the clipboard during inspection: the text itself, or only
+    // its length in strict privacy mode (meant for passwords and other secrets)
+    _describeTextForInspection(text) {
+        const trimmed = text.trim();
+
+        if (this._strictPrivacyEnabled()) {
+            const count = trimmed.length;
+            return count === 1
+                ? 'Clipboard contains 1 character of text'
+                : `Clipboard contains ${count} characters of text`;
+        }
+
+        return this._trimForInspection(trimmed);
+    }
+
+    // Toggle strict privacy mode via the keyboard shortcut and speak confirmation
+    _toggleStrictPrivacy() {
+        if (!this._active || !this._settings) return;
+
+        const schema = this._settings.settings_schema;
+        if (!schema || !schema.has_key('strict-privacy-mode')) return;
+
+        const next = !this._strictPrivacyEnabled();
+        this._settings.set_boolean('strict-privacy-mode', next);
+        this._speakFeedback(next ? 'Strict privacy mode on' : 'Strict privacy mode off');
+    }
+
+    /* True if this content should be silently ignored as a duplicate event.
+       Strict mode (setting = false): any identical content is a duplicate (old behavior).
+       Default mode: only identical content arriving within DUPLICATE_WINDOW_US of the
+       previous event is a duplicate, so a deliberate second copy is announced again.
+    */  
     _isDuplicate(content) {
         const now = GLib.get_monotonic_time();
         const strict = !this._repeatAnnouncementsEnabled();
@@ -479,7 +635,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     // Remember what was announced so a later plain-text version of the
                     // same files is recognised as the same selection
-                    this._lastFilesKey = this._fileKeyFromText(text);
+                    this._rememberFilesKey(this._fileKeyFromText(text));
 
                     this._summarizeFiles(text, (result) => {
                         if (!this._isCurrent(generation)) return;
@@ -496,15 +652,20 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 if (!text) return;
                 if (this._isDuplicate(text)) return;
 
-                // Plain text that is exactly the selection we already announced as files may be
-                // the same clipboard re-offered as text (the files were converted). That only
-                // counts when the user is idle: if they just pressed a key or clicked, they
-                // copied this text on purpose (for example typed a folder path in an editor and
-                // copied it), so it is announced as text and remembered as text.
-                if (this._lastFilesKey &&
-                    this._fileKeyFromText(text) === this._lastFilesKey &&
-                    !this._userWasActiveRecently())
-                    return;
+                /* Plain text that is exactly the selection we already announced as files may be
+                   the same clipboard re-offered as text (the files were converted). That only
+                   counts when the user is idle: if they just pressed a key or clicked, they
+                   copied this text on purpose (for example typed a folder path in an editor and
+                   copied it), so it is announced as text and remembered as text.
+                */  
+                if (this._matchesLastFiles(text)) {
+                    // An echo right after the file copy cannot be a deliberate second copy,
+                    // whether or not the user is active; a later one is judged by idle time
+                    const justAnnounced =
+                        GLib.get_monotonic_time() - this._lastFilesKeyTime < DUPLICATE_WINDOW_US;
+                    if (justAnnounced || !this._userWasActiveRecently())
+                        return;
+                }
 
                 this._lastFilesKey = '';
                 this._speakFeedback("text added to clipboard");
@@ -562,22 +723,25 @@ export default class ClipboardAnnouncerExtension extends Extension {
                     return;
                 }
 
-                // If this text is the selection last announced as files (the clipboard was
-                // converted to plain text), describe it as files like it was at first.
-                // Any other text is read out as text, even when it looks like a path.
-                if (this._lastFilesKey && this._fileKeyFromText(text) === this._lastFilesKey) {
+                /* Text that is exactly the files last announced (the clipboard was converted to
+                   plain text) is described as files. File names are not secrets, and strict
+                   privacy mode exists to keep passwords from being read aloud, so it does not
+                   apply to them.
+                */
+                if (this._matchesLastFiles(text)) {
                     this._summarizeTextAsFiles(text, (result) => {
                         if (!this._isCurrent(generation)) return;
 
-                        // Files since moved or deleted: fall back to reading the text
+                        // Files since moved or deleted: treat it as ordinary text
                         this._speakFeedback(result
                             ? (this._buildFileAnnouncement(result, true) || "Clipboard contains files")
-                            : this._trimForInspection(text.trim()));
+                            : this._describeTextForInspection(text));
                     });
                     return;
                 }
 
-                this._speakFeedback(this._trimForInspection(text.trim()));
+                // Any other text is read out, or only counted in strict privacy mode
+                this._speakFeedback(this._describeTextForInspection(text));
             });
         });
     }
@@ -609,3 +773,4 @@ export default class ClipboardAnnouncerExtension extends Extension {
         }
     }
 }
+
