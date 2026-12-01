@@ -17,9 +17,10 @@ const MAX_KEY_LINES = 5000;
 const FILE_QUERY_TIMEOUT_MS = 3000;
 // How long an announced file selection is remembered for recognising a plain-text echo of it
 const FILES_KEY_LIFETIME_US = 5 * 60 * 1000 * 1000;
-// Text that equals the last announced file selection is only treated as that selection being
-// converted to plain text if the user has had no keyboard or pointer input for this long.
-// A deliberate copy (Ctrl+C, context menu) always happens within a moment of input.
+/* Text that equals the last announced file selection is only treated as that selection being
+   converted to plain text if the user has had no keyboard or pointer input for this long.
+   A deliberate copy (Ctrl+C, context menu) always happens within a moment of input.
+*/
 const USER_ACTIVE_WINDOW_MS = 2000;
 // Any scheme:// URI, and the subset that is a web link rather than a file location
 const URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
@@ -568,10 +569,11 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return false;
     }
 
-    // What to say for text found on the clipboard during inspection: the text itself, or a generic
-    // notice in strict privacy mode (meant for passwords and other sensitive information).
-    // To announce the character count instead, uncomment the count lines below and comment out
-    // the generic return.
+    /* What to say for text found on the clipboard during inspection: the text itself, or a generic
+       notice in strict privacy mode (meant for passwords and other sensitive information).
+       To announce the character count instead, uncomment the count lines below and comment out
+       the generic return.
+    */
     _describeTextForInspection(text) {
         const trimmed = text.trim();
 
@@ -741,7 +743,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     // Copied web links offered as a URI list are text, not files
                     if (this._isWebLinkList(text)) {
-                        this._speakFeedback(this._describeTextForInspection(text));
+                        this._speakFeedback(this._describeTextForInspection(text), 'all');
                         return;
                     }
 
@@ -772,21 +774,25 @@ export default class ClipboardAnnouncerExtension extends Extension {
                         if (!this._isCurrent(generation)) return;
 
                         // Files since moved or deleted: treat it as ordinary text
-                        this._speakFeedback(result
-                            ? (this._buildFileAnnouncement(result, true) || "Clipboard contains files")
-                            : this._describeTextForInspection(text));
+                        if (result)
+                            this._speakFeedback(this._buildFileAnnouncement(result, true) || "Clipboard contains files");
+                        else
+                            this._speakFeedback(this._describeTextForInspection(text), 'all');
                     });
                     return;
                 }
 
                 // Any other text is read out, or only counted in strict privacy mode
-                this._speakFeedback(this._describeTextForInspection(text));
+                this._speakFeedback(this._describeTextForInspection(text), 'all');
             });
         });
     }
 
-    // Send speech feedback strings to Speech Dispatcher using user-configured speech rate
-    _speakFeedback(message) {
+    /* Send speech feedback strings to Speech Dispatcher using user-configured speech rate
+       punctuation: optional spd-say punctuation mode ('none', 'some' or 'all'); when omitted,
+       Speech Dispatcher's own default applies
+    */
+    _speakFeedback(message, punctuation = null) {
         if (!this._active || !this._settings) return;
         if (!message || message.trim().length === 0) return;
 
@@ -796,7 +802,9 @@ export default class ClipboardAnnouncerExtension extends Extension {
         try {
             let proc = new Gio.Subprocess({
                 //  '--' ends option parsing, so a message starting with '-' is read aloud
-                argv: ['spd-say', '-P', 'notification', '-r', rate, '--', message],
+                argv: ['spd-say', '-P', 'notification', '-r', rate,
+                    ...(punctuation ? ['-m', punctuation] : []),
+                    '--', message],
                 flags: Gio.SubprocessFlags.NONE,
             });
             proc.init(null);
