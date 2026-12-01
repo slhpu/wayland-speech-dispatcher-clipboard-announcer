@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: clipboard-announcer@accessibility.local\n"
+"POT-Creation-Date: 2026-12-01 04:37+0000\n"
+"PO-Revision-Date: 2026-12-01 06:28+0000\n"
+"Language: hi\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Clipboard contains %1$s"
+msgstr "क्लिपबोर्ड में %1$s है"
+
+msgid "%1$s added to clipboard"
+msgstr "क्लिपबोर्ड में जोड़ा गया: %1$s"
+
+msgid "%1$d file"
+msgid_plural "%1$d files"
+msgstr[0] "%1$d फ़ाइल"
+msgstr[1] "%1$d फ़ाइलें"
+
+msgid "%1$d folder"
+msgid_plural "%1$d folders"
+msgstr[0] "%1$d फ़ोल्डर"
+msgstr[1] "%1$d फ़ोल्डर"
+
+msgid "%1$d item"
+msgid_plural "%1$d items"
+msgstr[0] "%1$d आइटम"
+msgstr[1] "%1$d आइटम"
+
+msgid "Clipboard contains file %1$s"
+msgstr "क्लिपबोर्ड में फ़ाइल %1$s है"
+
+msgid "File %1$s added to clipboard"
+msgstr "फ़ाइल %1$s क्लिपबोर्ड में जोड़ी गई"
+
+msgid "Clipboard contains folder %1$s"
+msgstr "क्लिपबोर्ड में फ़ोल्डर %1$s है"
+
+msgid "Folder %1$s added to clipboard"
+msgstr "फ़ोल्डर %1$s क्लिपबोर्ड में जोड़ा गया"
+
+msgid "%1$s and %2$s"
+msgstr "%1$s और %2$s"
+
+msgid "Clipboard contains sensitive information"
+msgstr "क्लिपबोर्ड में संवेदनशील जानकारी है"
+
+msgid "Strict privacy mode on"
+msgstr "सख्त गोपनीयता मोड चालू"
+
+msgid "Strict privacy mode off"
+msgstr "सख्त गोपनीयता मोड बंद"
+
+msgid "Image added to clipboard"
+msgstr "छवि क्लिपबोर्ड में जोड़ी गई"
+
+msgid "Unknown binary added to clipboard"
+msgstr "अज्ञात बाइनरी डेटा क्लिपबोर्ड में जोड़ा गया"
+
+msgid "Files added to clipboard"
+msgstr "फ़ाइलें क्लिपबोर्ड में जोड़ी गईं"
+
+msgid "Text added to clipboard"
+msgstr "टेक्स्ट क्लिपबोर्ड में जोड़ा गया"
+
+msgid "Clipboard is empty"
+msgstr "क्लिपबोर्ड खाली है"
+
+msgid "Clipboard contains image"
+msgstr "क्लिपबोर्ड में छवि है"
+
+msgid "Clipboard contains unknown binary data"
+msgstr "क्लिपबोर्ड में अज्ञात बाइनरी डेटा है"
+
+msgid "Clipboard contains files"
+msgstr "क्लिपबोर्ड में फ़ाइलें हैं"
+
+msgid "Not set"
+msgstr "सेट नहीं है"
+
+msgid "not set"
+msgstr "सेट नहीं है"
+
+msgid "Current shortcut:"
+msgstr "वर्तमान शॉर्टकट:"
+
+msgid "New accelerator…"
+msgstr "नया शॉर्टकट…"
+
+msgid "Press Escape to cancel, or Backspace or Delete to clear."
+msgstr "रद्द करने के लिए Escape दबाएं, या साफ़ करने के लिए Backspace या Delete दबाएं।"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Clear Shortcut"
+msgstr "शॉर्टकट साफ़ करें"
+
+msgid "Set shortcut"
+msgstr "शॉर्टकट सेट करें"
+
+msgid "Shortcut cleared. Press a new key combination, or choose Cancel to close."
+msgstr "शॉर्टकट साफ़ हो गया। नई कुंजी दबाएं, या बंद करने के लिए रद्द करें चुनें।"
+
+msgid "General"
+msgstr "सामान्य"
+
+msgid "Delete clipboard inspection shortcut"
+msgstr "क्लिपबोर्ड पढ़ने का शॉर्टकट हटाएं"
+
+msgid "Clipboard Inspection Shortcut"
+msgstr "क्लिपबोर्ड पढ़ने का शॉर्टकट"
+
+msgid "Inspect Clipboard Shortcut"
+msgstr "क्लिपबोर्ड जांचने का शॉर्टकट"
+
+msgid "Press Enter to set or change shortcut"
+msgstr "शॉर्टकट सेट करने या बदलने के लिए Enter दबाएं"
+
+msgid "Inspection Character Limit"
+msgstr "पढ़ने के अक्षरों की सीमा"
+
+msgid "Maximum Characters to Announce"
+msgstr "अधिकतम अक्षर जो बोले जाएंगे"
+
+msgid "Sets the maximum number of characters spoken when inspecting text clipboard content"
+msgstr "क्लिपबोर्ड टेक्स्ट पढ़ते समय बोले जाने वाले अधिकतम अक्षरों की संख्या तय करता है"
+
+msgid "Voice Rate Settings"
+msgstr "आवाज़ की गति सेटिंग्स"
+
+msgid "Voice Rate Adjustment"
+msgstr "आवाज़ की गति समायोजन"
+
+msgid "Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down"
+msgstr "ऊपर और नीचे तीर कुंजियों या Page Up और Page Down से Speech Dispatcher आवाज़ की गति बदलता है"
+
+msgid "Voice rate"
+msgstr "आवाज़ की गति"
+
+msgid "Repeated Copies"
+msgstr "दोहराई गई प्रतियां"
+
+msgid "Announce Repeated Copies"
+msgstr "दोहराई गई प्रतियां बोलकर बताएं"
+
+msgid "Announce again when the same content is copied again"
+msgstr "वही सामग्री दोबारा कॉपी होने पर फिर से बोलकर बताएं"
+
+msgid "Privacy Mode"
+msgstr "गोपनीयता मोड"
+
+msgid "Delete privacy mode toggle shortcut"
+msgstr "गोपनीयता मोड बदलने का शॉर्टकट हटाएं"
+
+msgid "Toggle Privacy Mode Shortcut"
+msgstr "गोपनीयता मोड बदलने का शॉर्टकट"
+
+msgid "Strict Privacy Mode"
+msgstr "सख्त गोपनीयता मोड"
+
+msgid "Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut"
+msgstr "जांच शॉर्टकट उपयोग करते समय पासवर्ड बोले जाने से बचाने के लिए टेक्स्ट के बजाय यह बताता है कि क्लिपबोर्ड में संवेदनशील जानकारी है"

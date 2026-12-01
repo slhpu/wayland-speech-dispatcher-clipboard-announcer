@@ -1,0 +1,170 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: clipboard-announcer@accessibility.local\n"
+"POT-Creation-Date: 2026-12-01 04:37+0000\n"
+"PO-Revision-Date: 2026-12-01 04:37+0000\n"
+"Language: ru\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Clipboard contains %1$s"
+msgstr "В буфере обмена: %1$s"
+
+msgid "%1$s added to clipboard"
+msgstr "В буфер обмена добавлено: %1$s"
+
+msgid "%1$d file"
+msgid_plural "%1$d files"
+msgstr[0] "%1$d файл"
+msgstr[1] "%1$d файла"
+msgstr[2] "%1$d файлов"
+
+msgid "%1$d folder"
+msgid_plural "%1$d folders"
+msgstr[0] "%1$d папка"
+msgstr[1] "%1$d папки"
+msgstr[2] "%1$d папок"
+
+msgid "%1$d item"
+msgid_plural "%1$d items"
+msgstr[0] "%1$d элемент"
+msgstr[1] "%1$d элемента"
+msgstr[2] "%1$d элементов"
+
+msgid "Clipboard contains file %1$s"
+msgstr "В буфере обмена файл %1$s"
+
+msgid "File %1$s added to clipboard"
+msgstr "В буфер обмена добавлен файл %1$s"
+
+msgid "Clipboard contains folder %1$s"
+msgstr "В буфере обмена папка %1$s"
+
+msgid "Folder %1$s added to clipboard"
+msgstr "В буфер обмена добавлена папка %1$s"
+
+msgid "%1$s and %2$s"
+msgstr "%1$s и %2$s"
+
+msgid "Clipboard contains sensitive information"
+msgstr "В буфере обмена конфиденциальная информация"
+
+msgid "Strict privacy mode on"
+msgstr "Строгий режим конфиденциальности включён"
+
+msgid "Strict privacy mode off"
+msgstr "Строгий режим конфиденциальности выключён"
+
+msgid "Image added to clipboard"
+msgstr "Изображение добавлено в буфер обмена"
+
+msgid "Unknown binary added to clipboard"
+msgstr "Неизвестные бинарные данные добавлены в буфер обмена"
+
+msgid "Files added to clipboard"
+msgstr "Файлы добавлены в буфер обмена"
+
+msgid "Text added to clipboard"
+msgstr "Текст добавлен в буфер обмена"
+
+msgid "Clipboard is empty"
+msgstr "Буфер обмена пуст"
+
+msgid "Clipboard contains image"
+msgstr "В буфере обмена изображение"
+
+msgid "Clipboard contains unknown binary data"
+msgstr "В буфере обмена неизвестные бинарные данные"
+
+msgid "Clipboard contains files"
+msgstr "В буфере обмена файлы"
+
+msgid "Not set"
+msgstr "Не задано"
+
+msgid "not set"
+msgstr "не задано"
+
+msgid "Current shortcut:"
+msgstr "Текущее сочетание клавиш:"
+
+msgid "New accelerator…"
+msgstr "Новое сочетание клавиш…"
+
+msgid "Press Escape to cancel, or Backspace or Delete to clear."
+msgstr "Нажмите Escape для отмены или Backspace либо Delete для очистки."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Clear Shortcut"
+msgstr "Очистить сочетание клавиш"
+
+msgid "Set shortcut"
+msgstr "Задать сочетание клавиш"
+
+msgid "Shortcut cleared. Press a new key combination, or choose Cancel to close."
+msgstr "Сочетание клавиш очищено. Нажмите новую комбинацию клавиш или выберите «Отмена», чтобы закрыть."
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Delete clipboard inspection shortcut"
+msgstr "Удалить сочетание клавиш проверки буфера обмена"
+
+msgid "Clipboard Inspection Shortcut"
+msgstr "Сочетание клавиш для проверки буфера обмена"
+
+msgid "Inspect Clipboard Shortcut"
+msgstr "Сочетание клавиш для просмотра содержимого буфера обмена"
+
+msgid "Press Enter to set or change shortcut"
+msgstr "Нажмите Enter, чтобы задать или изменить сочетание клавиш"
+
+msgid "Inspection Character Limit"
+msgstr "Ограничение числа символов при проверке"
+
+msgid "Maximum Characters to Announce"
+msgstr "Максимальное число озвучиваемых символов"
+
+msgid "Sets the maximum number of characters spoken when inspecting text clipboard content"
+msgstr "Задаёт максимальное число символов, озвучиваемых при проверке текста в буфере обмена"
+
+msgid "Voice Rate Settings"
+msgstr "Настройки скорости речи"
+
+msgid "Voice Rate Adjustment"
+msgstr "Регулировка скорости речи"
+
+msgid "Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down"
+msgstr "Изменяет скорость речи голоса Speech Dispatcher стрелками вверх и вниз или клавишами Page Up и Page Down"
+
+msgid "Voice rate"
+msgstr "Скорость речи"
+
+msgid "Repeated Copies"
+msgstr "Повторные копии"
+
+msgid "Announce Repeated Copies"
+msgstr "Озвучивать повторные копии"
+
+msgid "Announce again when the same content is copied again"
+msgstr "Озвучивать повторно при копировании того же содержимого"
+
+msgid "Privacy Mode"
+msgstr "Режим конфиденциальности"
+
+msgid "Delete privacy mode toggle shortcut"
+msgstr "Удалить сочетание клавиш для переключения режима конфиденциальности"
+
+msgid "Toggle Privacy Mode Shortcut"
+msgstr "Сочетание клавиш для переключения режима конфиденциальности"
+
+msgid "Strict Privacy Mode"
+msgstr "Строгий режим конфиденциальности"
+
+msgid "Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut"
+msgstr "Сообщает, что в буфере обмена конфиденциальная информация, вместо озвучивания текста, чтобы пароли не читались при проверке"

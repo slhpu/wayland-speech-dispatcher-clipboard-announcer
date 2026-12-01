@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: clipboard-announcer@accessibility.local\n"
+"POT-Creation-Date: 2026-12-01 04:37+0000\n"
+"PO-Revision-Date: 2026-12-01 04:37+0000\n"
+"Language: sv\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Clipboard contains %1$s"
+msgstr "Urklippet innehåller %1$s"
+
+msgid "%1$s added to clipboard"
+msgstr "Lades till i urklipp: %1$s"
+
+msgid "%1$d file"
+msgid_plural "%1$d files"
+msgstr[0] "%1$d fil"
+msgstr[1] "%1$d filer"
+
+msgid "%1$d folder"
+msgid_plural "%1$d folders"
+msgstr[0] "%1$d mapp"
+msgstr[1] "%1$d mappar"
+
+msgid "%1$d item"
+msgid_plural "%1$d items"
+msgstr[0] "%1$d objekt"
+msgstr[1] "%1$d objekt"
+
+msgid "Clipboard contains file %1$s"
+msgstr "Urklippet innehåller filen %1$s"
+
+msgid "File %1$s added to clipboard"
+msgstr "Filen %1$s lades till i urklipp"
+
+msgid "Clipboard contains folder %1$s"
+msgstr "Urklippet innehåller mappen %1$s"
+
+msgid "Folder %1$s added to clipboard"
+msgstr "Mappen %1$s lades till i urklipp"
+
+msgid "%1$s and %2$s"
+msgstr "%1$s och %2$s"
+
+msgid "Clipboard contains sensitive information"
+msgstr "Urklippet innehåller känslig information"
+
+msgid "Strict privacy mode on"
+msgstr "Strikt integritetsläge på"
+
+msgid "Strict privacy mode off"
+msgstr "Strikt integritetsläge av"
+
+msgid "Image added to clipboard"
+msgstr "Bild lades till i urklipp"
+
+msgid "Unknown binary added to clipboard"
+msgstr "Okänd binärdata lades till i urklipp"
+
+msgid "Files added to clipboard"
+msgstr "Filer lades till i urklipp"
+
+msgid "Text added to clipboard"
+msgstr "Text lades till i urklipp"
+
+msgid "Clipboard is empty"
+msgstr "Urklippet är tomt"
+
+msgid "Clipboard contains image"
+msgstr "Urklippet innehåller en bild"
+
+msgid "Clipboard contains unknown binary data"
+msgstr "Urklippet innehåller okänd binärdata"
+
+msgid "Clipboard contains files"
+msgstr "Urklippet innehåller filer"
+
+msgid "Not set"
+msgstr "Inte angiven"
+
+msgid "not set"
+msgstr "inte angiven"
+
+msgid "Current shortcut:"
+msgstr "Aktuell genväg:"
+
+msgid "New accelerator…"
+msgstr "Ny genväg…"
+
+msgid "Press Escape to cancel, or Backspace or Delete to clear."
+msgstr "Tryck på Escape för att avbryta, eller Backspace eller Delete för att rensa."
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Clear Shortcut"
+msgstr "Rensa genväg"
+
+msgid "Set shortcut"
+msgstr "Ange genväg"
+
+msgid "Shortcut cleared. Press a new key combination, or choose Cancel to close."
+msgstr "Genvägen har rensats. Tryck på en ny tangentkombination eller välj Avbryt för att stänga."
+
+msgid "General"
+msgstr "Allmänt"
+
+msgid "Delete clipboard inspection shortcut"
+msgstr "Ta bort genvägen för granskning av urklipp"
+
+msgid "Clipboard Inspection Shortcut"
+msgstr "Genväg för granskning av urklipp"
+
+msgid "Inspect Clipboard Shortcut"
+msgstr "Genväg för att granska urklipp"
+
+msgid "Press Enter to set or change shortcut"
+msgstr "Tryck på Enter för att ange eller ändra genvägen"
+
+msgid "Inspection Character Limit"
+msgstr "Teckengräns vid granskning"
+
+msgid "Maximum Characters to Announce"
+msgstr "Maximalt antal tecken att läsa upp"
+
+msgid "Sets the maximum number of characters spoken when inspecting text clipboard content"
+msgstr "Anger det maximala antalet tecken som läses upp när texten i urklippet granskas"
+
+msgid "Voice Rate Settings"
+msgstr "Inställningar för talhastighet"
+
+msgid "Voice Rate Adjustment"
+msgstr "Justering av talhastighet"
+
+msgid "Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down"
+msgstr "Ändrar talhastigheten för Speech Dispatcher-rösten med upp- och nedpilarna eller Page Up och Page Down"
+
+msgid "Voice rate"
+msgstr "Talhastighet"
+
+msgid "Repeated Copies"
+msgstr "Upprepade kopior"
+
+msgid "Announce Repeated Copies"
+msgstr "Läs upp upprepade kopior"
+
+msgid "Announce again when the same content is copied again"
+msgstr "Läs upp igen när samma innehåll kopieras på nytt"
+
+msgid "Privacy Mode"
+msgstr "Integritetsläge"
+
+msgid "Delete privacy mode toggle shortcut"
+msgstr "Ta bort genvägen för att växla integritetsläge"
+
+msgid "Toggle Privacy Mode Shortcut"
+msgstr "Genväg för att växla integritetsläge"
+
+msgid "Strict Privacy Mode"
+msgstr "Strikt integritetsläge"
+
+msgid "Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut"
+msgstr "Läser upp att urklippet innehåller känslig information i stället för texten så att lösenord inte läses upp när granskningsgenvägen används"

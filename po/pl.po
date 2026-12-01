@@ -1,0 +1,170 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: clipboard-announcer@accessibility.local\n"
+"POT-Creation-Date: 2026-12-01 04:37+0000\n"
+"PO-Revision-Date: 2026-12-01 04:37+0000\n"
+"Language: pl\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Clipboard contains %1$s"
+msgstr "Schowek zawiera %1$s"
+
+msgid "%1$s added to clipboard"
+msgstr "Dodano do schowka: %1$s"
+
+msgid "%1$d file"
+msgid_plural "%1$d files"
+msgstr[0] "%1$d plik"
+msgstr[1] "%1$d pliki"
+msgstr[2] "%1$d plików"
+
+msgid "%1$d folder"
+msgid_plural "%1$d folders"
+msgstr[0] "%1$d folder"
+msgstr[1] "%1$d foldery"
+msgstr[2] "%1$d folderów"
+
+msgid "%1$d item"
+msgid_plural "%1$d items"
+msgstr[0] "%1$d element"
+msgstr[1] "%1$d elementy"
+msgstr[2] "%1$d elementów"
+
+msgid "Clipboard contains file %1$s"
+msgstr "Schowek zawiera plik %1$s"
+
+msgid "File %1$s added to clipboard"
+msgstr "Dodano do schowka plik %1$s"
+
+msgid "Clipboard contains folder %1$s"
+msgstr "Schowek zawiera folder %1$s"
+
+msgid "Folder %1$s added to clipboard"
+msgstr "Dodano do schowka folder %1$s"
+
+msgid "%1$s and %2$s"
+msgstr "%1$s i %2$s"
+
+msgid "Clipboard contains sensitive information"
+msgstr "Schowek zawiera informacje poufne"
+
+msgid "Strict privacy mode on"
+msgstr "Ścisły tryb prywatności włączony"
+
+msgid "Strict privacy mode off"
+msgstr "Ścisły tryb prywatności wyłączony"
+
+msgid "Image added to clipboard"
+msgstr "Dodano obraz do schowka"
+
+msgid "Unknown binary added to clipboard"
+msgstr "Dodano nieznane dane binarne do schowka"
+
+msgid "Files added to clipboard"
+msgstr "Dodano pliki do schowka"
+
+msgid "Text added to clipboard"
+msgstr "Dodano tekst do schowka"
+
+msgid "Clipboard is empty"
+msgstr "Schowek jest pusty"
+
+msgid "Clipboard contains image"
+msgstr "Schowek zawiera obraz"
+
+msgid "Clipboard contains unknown binary data"
+msgstr "Schowek zawiera nieznane dane binarne"
+
+msgid "Clipboard contains files"
+msgstr "Schowek zawiera pliki"
+
+msgid "Not set"
+msgstr "Nie ustawiono"
+
+msgid "not set"
+msgstr "nie ustawiono"
+
+msgid "Current shortcut:"
+msgstr "Bieżący skrót:"
+
+msgid "New accelerator…"
+msgstr "Nowy skrót…"
+
+msgid "Press Escape to cancel, or Backspace or Delete to clear."
+msgstr "Naciśnij Escape, aby anulować, lub Backspace albo Delete, aby wyczyścić."
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Clear Shortcut"
+msgstr "Wyczyść skrót"
+
+msgid "Set shortcut"
+msgstr "Ustaw skrót"
+
+msgid "Shortcut cleared. Press a new key combination, or choose Cancel to close."
+msgstr "Skrót wyczyszczony. Naciśnij nową kombinację klawiszy lub wybierz Anuluj, aby zamknąć."
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Delete clipboard inspection shortcut"
+msgstr "Usuń skrót sprawdzania schowka"
+
+msgid "Clipboard Inspection Shortcut"
+msgstr "Skrót sprawdzania schowka"
+
+msgid "Inspect Clipboard Shortcut"
+msgstr "Skrót sprawdzania zawartości schowka"
+
+msgid "Press Enter to set or change shortcut"
+msgstr "Naciśnij Enter, aby ustawić lub zmienić skrót"
+
+msgid "Inspection Character Limit"
+msgstr "Limit znaków przy sprawdzaniu"
+
+msgid "Maximum Characters to Announce"
+msgstr "Maksymalna liczba odczytywanych znaków"
+
+msgid "Sets the maximum number of characters spoken when inspecting text clipboard content"
+msgstr "Ustawia maksymalną liczbę znaków odczytywanych podczas sprawdzania tekstu ze schowka"
+
+msgid "Voice Rate Settings"
+msgstr "Ustawienia szybkości mowy"
+
+msgid "Voice Rate Adjustment"
+msgstr "Regulacja szybkości mowy"
+
+msgid "Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down"
+msgstr "Zmienia szybkość mowy głosu Speech Dispatcher strzałkami w górę i w dół lub klawiszami Page Up i Page Down"
+
+msgid "Voice rate"
+msgstr "Szybkość mowy"
+
+msgid "Repeated Copies"
+msgstr "Powtórzone kopie"
+
+msgid "Announce Repeated Copies"
+msgstr "Odczytuj powtórzone kopie"
+
+msgid "Announce again when the same content is copied again"
+msgstr "Odczytaj ponownie, gdy ta sama zawartość zostanie skopiowana jeszcze raz"
+
+msgid "Privacy Mode"
+msgstr "Tryb prywatności"
+
+msgid "Delete privacy mode toggle shortcut"
+msgstr "Usuń skrót przełączający tryb prywatności"
+
+msgid "Toggle Privacy Mode Shortcut"
+msgstr "Skrót przełączający tryb prywatności"
+
+msgid "Strict Privacy Mode"
+msgstr "Ścisły tryb prywatności"
+
+msgid "Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut"
+msgstr "Zamiast tekstu informuje, że schowek zawiera dane poufne, dzięki czemu hasła nie są odczytywane po użyciu skrótu sprawdzania"
