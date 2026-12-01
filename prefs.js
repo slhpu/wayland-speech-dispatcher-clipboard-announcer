@@ -1,9 +1,10 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
 import GObject from 'gi://GObject';
-import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 // Helper to build a GObject ParamSpec with consistent flags
 const genParam = (type, name, ...dflt) =>
@@ -40,8 +41,8 @@ const ShortcutSettingWidget = GObject.registerClass({
             vexpand: false
         });
 
-        this.shortLabel = new Gtk.ShortcutLabel({
-            disabled_text: 'Not set',
+        this.shortLabel = new Adw.ShortcutLabel({
+            disabled_text: _('Not set'),
             valign: Gtk.Align.CENTER,
             hexpand: false,
             vexpand: false
@@ -54,10 +55,29 @@ const ShortcutSettingWidget = GObject.registerClass({
         // Keep the label in sync with the 'shortcut' property
         this.bind_property('shortcut', this.shortLabel, 'accelerator', GObject.BindingFlags.DEFAULT);
 
+        // Screen readers do not read suffix widgets, so mirror the shortcut into the visible
+        // subtitle (which Orca does read) whenever it changes
+        this.connect('notify::shortcut', () => this._updateSubtitle());
+
         const [savedAccel] = this._settings.get_strv(this._key);
         this.shortcut = savedAccel || '';
+        this._updateSubtitle();
 
         this.add_suffix(this.shortcutBox);
+    }
+
+    // Show the current shortcut in the subtitle so Orca speaks it when the row is focused
+    _updateSubtitle() {
+        let current = _('not set');
+        if (this.shortcut) {
+            const [ok, keyval, mods] = Gtk.accelerator_parse(this.shortcut);
+            if (ok && keyval)
+                current = Gtk.accelerator_get_label(keyval, mods);
+        }
+
+        // Subtitles are parsed as Pango markup, so escape characters such as < and &
+        this.subtitle = GLib.markup_escape_text(
+            `${_('Current shortcut:')} ${current}. ${this._description}`, -1);
     }
 
     // True if a non-empty accelerator is stored in GSettings
@@ -73,28 +93,28 @@ const ShortcutSettingWidget = GObject.registerClass({
 
     // Open a small modal dialog that waits for the new key combination
     _onActivated() {
-        // If the dialog is somehow already open, just bring it forward
+        // If the dialog is somehow already open, just move focus back into it
         if (this._editor) {
-            this._editor.present();
+            this._editor.grab_focus();
             return;
         }
 
         const ctl = new Gtk.EventControllerKey();
 
         const content = new Adw.StatusPage({
-            title: 'New accelerator…',
-            description: `${this._description}. Press Escape to cancel, or Backspace or Delete to clear.`,
+            title: _('New accelerator…'),
+            description: `${this._description}. ${_('Press Escape to cancel, or Backspace or Delete to clear.')}`,
             icon_name: 'preferences-desktop-keyboard-shortcuts-symbolic'
         });
 
         // On-screen buttons: a mouse, keyboard and screen reader way to leave or clear that does
         // NOT depend on the key capture below, so the dialog can never trap the user.
         const cancelButton = new Gtk.Button({
-            label: 'Cancel',
+            label: _('Cancel'),
             css_classes: ['pill']
         });
         const clearButton = new Gtk.Button({
-            label: 'Clear Shortcut',
+            label: _('Clear Shortcut'),
             css_classes: ['pill', 'destructive-action']
         });
         cancelButton.connect('clicked', () => this._closeEditor());
@@ -110,28 +130,26 @@ const ShortcutSettingWidget = GObject.registerClass({
         content.child = buttonBox;
         this._editorPage = content;
 
-        // Adw.Window has no titlebar of its own: wrap the content in a ToolbarView with a
-        // HeaderBar so there is a title, a close button and standard window chrome.
+        // Adw.Dialog has no titlebar of its own: wrap the content in a ToolbarView with a
+        // HeaderBar so there is a title and a close button.
         const toolbar = new Adw.ToolbarView({ content });
         toolbar.add_top_bar(new Adw.HeaderBar());
 
-        this._editor = new Adw.Window({
-            title: 'Set shortcut',
-            modal: true,
-            transient_for: this.get_root(),
-            default_width: 480,
-            default_height: 320,
-            content: toolbar
+        // Adw.Dialog is modal and attached to its parent by present(), so no transient_for
+        this._editor = new Adw.Dialog({
+            title: _('Set shortcut'),
+            content_width: 480,
+            content_height: 320,
+            child: toolbar
         });
 
-        // Forget the reference as soon as the window starts closing. 'close-request' is emitted
-        // synchronously by close()
+        // Forget the references once the dialog has closed ('closed' fires after any close,
+        // including the header bar button and Escape)
         const editor = this._editor;
-        editor.connect('close-request', () => {
+        editor.connect('closed', () => {
             if (this._editor === editor)
                 this._editor = null;
             this._editorPage = null;
-            return false;
         });
 
         // CAPTURE phase: this controller sees every key BEFORE any child widget (such as the
@@ -140,15 +158,14 @@ const ShortcutSettingWidget = GObject.registerClass({
         ctl.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
         this._editor.add_controller(ctl);
         ctl.connect('key-pressed', this._onKeyPressed.bind(this));
-        this._editor.present();
+        this._editor.present(this.get_root());
     }
 
     // Safely close the dialog if it exists
     _closeEditor() {
         const editor = this._editor;
         if (editor) {
-            // Clear the reference first, then close; close() destroys the window because
-            // hide_on_close is off
+            // Clear the references first, then close the dialog
             this._editor = null;
             this._editorPage = null;
             editor.close();
@@ -215,7 +232,7 @@ const ShortcutSettingWidget = GObject.registerClass({
 
         if (this._editorPage) {
             this._editorPage.description =
-                'Shortcut cleared. Press a new key combination, or choose Cancel to close.';
+                _('Shortcut cleared. Press a new key combination, or choose Cancel to close.');
         }
     }
 
@@ -266,7 +283,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
 
         // A page title and icon are what libadwaita shows in the view switcher / search
         const page = new Adw.PreferencesPage({
-            title: 'General',
+            title: _('General'),
             icon_name: 'preferences-system-symbolic'
         });
 
@@ -278,24 +295,24 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
             css_classes: ['flat'],
             hexpand: false,
             vexpand: false,
-            tooltip_text: 'Delete clipboard inspection shortcut'
+            tooltip_text: _('Delete clipboard inspection shortcut')
         });
         // Icon-only buttons need an explicit accessible label for screen readers
         deleteInspectButton.update_property(
             [Gtk.AccessibleProperty.LABEL],
-            ['Delete clipboard inspection shortcut']
+            [_('Delete clipboard inspection shortcut')]
         );
 
         const groupShortcut = new Adw.PreferencesGroup({
-            title: 'Clipboard Inspection Shortcut',
+            title: _('Clipboard Inspection Shortcut'),
             header_suffix: deleteInspectButton
         });
 
         const inspectShortcutKeyBoard = new ShortcutSettingWidget(
             settings,
             'inspect-shortcut',
-            'Inspect Clipboard Shortcut',
-            'Press Enter to set or change shortcut'
+            _('Inspect Clipboard Shortcut'),
+            _('Press Enter to set or change shortcut')
         );
 
         // The delete button is only useful while a shortcut is actually set
@@ -320,13 +337,13 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
         
         // Maximum number of characters spoken when inspecting text on the clipboard
         const lengthGroup = new Adw.PreferencesGroup({
-            title: 'Inspection Character Limit'
+            title: _('Inspection Character Limit')
         });
 
         // Spin row for max characters
         const lengthRow = new Adw.SpinRow({
-            title: 'Maximum Characters to Announce',
-            subtitle: 'Sets the maximum number of characters spoken when inspecting text clipboard content',
+            title: _('Maximum Characters to Announce'),
+            subtitle: _('Sets the maximum number of characters spoken when inspecting text clipboard content'),
             numeric: true,
             adjustment: new Gtk.Adjustment({
                 lower: 10,
@@ -344,12 +361,12 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
 
         //  Voice rate
         const speechGroup = new Adw.PreferencesGroup({
-            title: 'Voice Rate Settings'
+            title: _('Voice Rate Settings')
         });
 
         const rateRow = new Adw.ActionRow({
-            title: 'Voice Rate Adjustment',
-            subtitle: 'Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down'
+            title: _('Voice Rate Adjustment'),
+            subtitle: _('Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down')
         });
 
         // -100 (slowest) to 100 (fastest), the range spd-say accepts; 0 is the default rate
@@ -371,7 +388,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
             width_request: 200
         });
         // Give the slider a name for screen readers (the row title is not inherited)
-        scale.update_property([Gtk.AccessibleProperty.LABEL], ['Voice rate']);
+        scale.update_property([Gtk.AccessibleProperty.LABEL], [_('Voice rate')]);
 
         // Two-way binding; GSettings converts between the int key and the double value
         settings.bind('speech-rate', adjustment, 'value', Gio.SettingsBindFlags.DEFAULT);
@@ -385,12 +402,12 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
         //  Repeated copies 
         if (settings.settings_schema.has_key('announce-repeat-copies')) {
             const repeatGroup = new Adw.PreferencesGroup({
-                title: 'Repeated Copies'
+                title: _('Repeated Copies')
             });
 
             const repeatRow = new Adw.SwitchRow({
-                title: 'Announce Repeated Copies',
-                subtitle: 'Announce again when the same content is copied again'
+                title: _('Announce Repeated Copies'),
+                subtitle: _('Announce again when the same content is copied again')
             });
 
             settings.bind('announce-repeat-copies', repeatRow, 'active', Gio.SettingsBindFlags.DEFAULT);
@@ -402,7 +419,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
         // Strict privacy mode
         if (settings.settings_schema.has_key('strict-privacy-mode')) {
             const privacyGroup = new Adw.PreferencesGroup({
-                title: 'Privacy Mode'
+                title: _('Privacy Mode')
             });
             
             if (settings.settings_schema.has_key('privacy-shortcut')) {
@@ -413,19 +430,19 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
                     css_classes: ['flat'],
                     hexpand: false,
                     vexpand: false,
-                    tooltip_text: 'Delete privacy mode toggle shortcut'
+                    tooltip_text: _('Delete privacy mode toggle shortcut')
                 });
                 // Icon-only buttons need an explicit accessible label for screen readers
                 deletePrivacyButton.update_property(
                     [Gtk.AccessibleProperty.LABEL],
-                    ['Delete privacy mode toggle shortcut']
+                    [_('Delete privacy mode toggle shortcut')]
                 );
 
                 const privacyShortcutRow = new ShortcutSettingWidget(
                     settings,
                     'privacy-shortcut',
-                    'Toggle Privacy Mode Shortcut',
-                    'Press Enter to set or change shortcut'
+                    _('Toggle Privacy Mode Shortcut'),
+                    _('Press Enter to set or change shortcut')
                 );
 
                 // The delete button is only useful while a shortcut is actually set
@@ -448,8 +465,8 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
                 privacyGroup.add(privacyShortcutRow);
                 
                 const privacyRow = new Adw.SwitchRow({
-                title: 'Strict Privacy Mode',
-                subtitle: 'Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut'
+                title: _('Strict Privacy Mode'),
+                subtitle: _('Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut')
                 });
 
                 settings.bind('strict-privacy-mode', privacyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
