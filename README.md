@@ -30,6 +30,19 @@ This is;
 
 Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
 
+gettext locale language support for the following languages, although no guarantees on the translations:
+
+- Spanish
+- Italian
+- French
+- Russian
+- German
+- Brazilian Portuguese
+- Simplified Chinese
+- Polish
+- Swedish
+- Hindi
+
 Installation: 
 
 First install the Gnome Extension Manager
