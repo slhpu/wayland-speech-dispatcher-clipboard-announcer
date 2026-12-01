@@ -404,15 +404,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
             const privacyGroup = new Adw.PreferencesGroup({
                 title: 'Privacy Mode'
             });
-
-            const privacyRow = new Adw.SwitchRow({
-                title: 'Strict Privacy Mode',
-                subtitle: 'Announce only the character count of clipboard text during inspection instead of reading the contents aloud'
-            });
-
-            settings.bind('strict-privacy-mode', privacyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
-            privacyGroup.add(privacyRow);
-
+            
             if (settings.settings_schema.has_key('privacy-shortcut')) {
                 // Icon-only button that clears the privacy shortcut; flat style fits a group header
                 const deletePrivacyButton = new Gtk.Button({
@@ -454,6 +446,14 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
 
                 privacyGroup.set_header_suffix(deletePrivacyButton);
                 privacyGroup.add(privacyShortcutRow);
+                
+                const privacyRow = new Adw.SwitchRow({
+                title: 'Strict Privacy Mode',
+                subtitle: 'Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut'
+                });
+
+                settings.bind('strict-privacy-mode', privacyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+                privacyGroup.add(privacyRow);
             }
 
             page.add(privacyGroup);
