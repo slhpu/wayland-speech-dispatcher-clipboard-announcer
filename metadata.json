@@ -7,6 +7,7 @@
     "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.clipboard-announcer",
+  "gettext-domain": "clipboard-announcer@accessibility.local",
   "url": "",
   "version": 1
 }
