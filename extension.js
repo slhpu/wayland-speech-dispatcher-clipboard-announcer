@@ -4,7 +4,7 @@ import St from 'gi://St';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension, gettext as _, ngettext } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Identical copies closer together than this count as one event (re-ownership noise)
 const DUPLICATE_WINDOW_US = 750 * 1000;
@@ -27,6 +27,11 @@ const URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
 const WEB_LINK_RE = /^(https?|ftp):\/\//i;
 const DEFAULT_TRIM_LENGTH = 50;
 const MAX_TRIM_LENGTH = 1000;
+
+// Fill positional placeholders (%1$s, %2$d, ...) in a translated string. Positional
+// placeholders let translators reorder the words of a sentence.
+const fmt = (template, ...args) =>
+    template.replace(/%(\d+)\$[sd]/g, (match, n) => String(args[n - 1] ?? match));
 
 export default class ClipboardAnnouncerExtension extends Extension {
     enable() {
@@ -497,23 +502,28 @@ export default class ClipboardAnnouncerExtension extends Extension {
         // Some examined entries could not be queried (deleted, no permission, ...)
         const unresolved = (fileCount + folderCount) < (total - overflow);
 
+        // Wrap a counted phrase such as "3 files" in the full spoken sentence
+        const sentence = (phrase) => isInspection
+            ? fmt(_('Clipboard contains %1$s'), phrase)
+            : fmt(_('%1$s added to clipboard'), phrase);
+        const filesPhrase = () => fmt(ngettext('%1$d file', '%1$d files', fileCount), fileCount);
+        const foldersPhrase = () => fmt(ngettext('%1$d folder', '%1$d folders', folderCount), folderCount);
+
         // The files/folders breakdown is incomplete (very large copy, a slow mount or entries
         // that could not be read), so give the total without claiming what kinds of items they are
-        if ((overflow > 0 || timedOut || unresolved) && total > 0) {
-            const noun = total === 1 ? 'item' : 'items';
-            return isInspection ? `Clipboard contains ${total} ${noun}` : `${total} ${noun} added to clipboard`;
-        }
+        if ((overflow > 0 || timedOut || unresolved) && total > 0)
+            return sentence(fmt(ngettext('%1$d item', '%1$d items', total), total));
 
         if (fileCount === 1 && folderCount === 0) {
-            return isInspection ? `Clipboard contains file ${lastSingleName}` : `file ${lastSingleName} added to clipboard`;
+            return fmt(isInspection ? _('Clipboard contains file %1$s') : _('File %1$s added to clipboard'), lastSingleName);
         } else if (folderCount === 1 && fileCount === 0) {
-            return isInspection ? `Clipboard contains folder ${lastSingleName}` : `folder ${lastSingleName} added to clipboard`;
+            return fmt(isInspection ? _('Clipboard contains folder %1$s') : _('Folder %1$s added to clipboard'), lastSingleName);
         } else if (fileCount > 0 && folderCount > 0) {
-            return isInspection ? `Clipboard contains ${fileCount} files and ${folderCount} folders` : `${fileCount} files and ${folderCount} folders added to clipboard`;
+            return sentence(fmt(_('%1$s and %2$s'), filesPhrase(), foldersPhrase()));
         } else if (fileCount > 1) {
-            return isInspection ? `Clipboard contains ${fileCount} files` : `${fileCount} files added to clipboard`;
+            return sentence(filesPhrase());
         } else if (folderCount > 1) {
-            return isInspection ? `Clipboard contains ${folderCount} folders` : `${folderCount} folders added to clipboard`;
+            return sentence(foldersPhrase());
         }
 
         return '';
@@ -584,7 +594,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
             // return count === 1
             //     ? 'Clipboard contains 1 character of text'
             //     : `Clipboard contains ${count} characters of text`;
-            return 'Clipboard contains sensitive information';
+            return _('Clipboard contains sensitive information');
         }
 
         return this._trimForInspection(trimmed);
@@ -599,7 +609,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         const next = !this._strictPrivacyEnabled();
         this._settings.set_boolean('strict-privacy-mode', next);
-        this._speakFeedback(next ? 'Strict privacy mode on' : 'Strict privacy mode off');
+        this._speakFeedback(next ? _('Strict privacy mode on') : _('Strict privacy mode off'));
     }
 
     /* True if this content should be silently ignored as a duplicate event.
@@ -637,14 +647,14 @@ export default class ClipboardAnnouncerExtension extends Extension {
             if (category === 'image') {
                 this._lastClipboardContent = '';
                 this._lastFilesKey = '';
-                this._speakFeedback("Image added to clipboard");
+                this._speakFeedback(_('Image added to clipboard'));
                 return;
             }
 
             if (category === 'binary') {
                 this._lastClipboardContent = '';
                 this._lastFilesKey = '';
-                this._speakFeedback("Unknown binary added to clipboard");
+                this._speakFeedback(_('Unknown binary added to clipboard'));
                 return;
             }
 
@@ -654,7 +664,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     // Could not read the list at all: still tell the user something was copied
                     if (!text) {
-                        this._speakFeedback("files added to clipboard");
+                        this._speakFeedback(_('Files added to clipboard'));
                         return;
                     }
 
@@ -662,7 +672,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                     if (this._isWebLinkList(text)) {
                         this._rememberFilesKey('');
                         if (this._isDuplicate(text)) return;
-                        this._speakFeedback("text added to clipboard");
+                        this._speakFeedback(_('Text added to clipboard'));
                         return;
                     }
 
@@ -674,7 +684,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     this._summarizeFiles(text, (result) => {
                         if (!this._isCurrent(generation)) return;
-                        this._speakFeedback(this._buildFileAnnouncement(result, false) || "files added to clipboard");
+                        this._speakFeedback(this._buildFileAnnouncement(result, false) || _('Files added to clipboard'));
                     });
                 });
                 return;
@@ -703,7 +713,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 }
 
                 this._lastFilesKey = '';
-                this._speakFeedback("text added to clipboard");
+                this._speakFeedback(_('Text added to clipboard'));
             });
         });
     }
@@ -718,17 +728,17 @@ export default class ClipboardAnnouncerExtension extends Extension {
             if (!this._isCurrent(generation)) return;
 
             if (category === 'empty') {
-                this._speakFeedback("clipboard is empty");
+                this._speakFeedback(_('Clipboard is empty'));
                 return;
             }
 
             if (category === 'image') {
-                this._speakFeedback("Clipboard contains image");
+                this._speakFeedback(_('Clipboard contains image'));
                 return;
             }
 
             if (category === 'binary') {
-                this._speakFeedback("Clipboard contains unknown binary data");
+                this._speakFeedback(_('Clipboard contains unknown binary data'));
                 return;
             }
 
@@ -737,7 +747,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                     if (!this._isCurrent(generation)) return;
 
                     if (!text) {
-                        this._speakFeedback("Clipboard contains files");
+                        this._speakFeedback(_('Clipboard contains files'));
                         return;
                     }
 
@@ -749,7 +759,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                     this._summarizeFiles(text, (result) => {
                         if (!this._isCurrent(generation)) return;
-                        this._speakFeedback(this._buildFileAnnouncement(result, true) || "Clipboard contains files");
+                        this._speakFeedback(this._buildFileAnnouncement(result, true) || _('Clipboard contains files'));
                     });
                 });
                 return;
@@ -760,7 +770,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 if (!this._isCurrent(generation)) return;
 
                 if (!text || text.trim() === '') {
-                    this._speakFeedback("clipboard is empty");
+                    this._speakFeedback(_('Clipboard is empty'));
                     return;
                 }
 
@@ -775,7 +785,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
                         // Files since moved or deleted: treat it as ordinary text
                         if (result)
-                            this._speakFeedback(this._buildFileAnnouncement(result, true) || "Clipboard contains files");
+                            this._speakFeedback(this._buildFileAnnouncement(result, true) || _('Clipboard contains files'));
                         else
                             this._speakFeedback(this._describeTextForInspection(text), 'all');
                     });
