@@ -117,7 +117,7 @@ sleep 1
 setsid orca >/dev/null 2>&1 &
 ```
 
-Save this script somewhere useful like a folder called Scripts in your home directory, then run.
+Save this script somewhere useful like a folder called Scripts in your home directory, then navigate to that directory and run.
 
 ```
 chmod +x name-of-script.sh
