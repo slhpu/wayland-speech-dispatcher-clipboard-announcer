@@ -231,8 +231,18 @@ const ShortcutSettingWidget = GObject.registerClass({
         this._writeShortcut('');
 
         if (this._editorPage) {
-            this._editorPage.description =
-                _('Shortcut cleared. Press a new key combination, or choose Cancel to close.');
+            const msg = _('Shortcut cleared. Press a new key combination, or choose Cancel to close.');
+            this._editorPage.description = msg;
+
+            // Changing a label's text does not make Orca speak it, so announce it explicitly.
+            // A short delay lets the Backspace/Delete key echo finish first, so MEDIUM priority
+            // is enough and the message queues politely instead of interrupting.
+            const page = this._editorPage;
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+                if (this._editorPage === page)
+                    page.announce(msg, Gtk.AccessibleAnnouncementPriority.MEDIUM);
+                return GLib.SOURCE_REMOVE;
+            });
         }
     }
 
