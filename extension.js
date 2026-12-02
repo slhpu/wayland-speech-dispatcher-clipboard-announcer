@@ -145,6 +145,13 @@ export default class ClipboardAnnouncerExtension extends Extension {
             GLib.source_remove(this._startupTimeoutId);
             this._startupTimeoutId = 0;
         }
+        
+        // Cleanup the _startupTimeoutID if it is still running and the extension is disabled
+        if (this._startupTimeoutId) {
+            GLib.source_remove(this._startupTimeoutId);
+            this._startupTimeoutId = 0;
+            ClipboardAnnouncerExtension._hasBooted = undefined;
+        }   
 
         // Stop any file-query timeouts that are still waiting
         if (this._summaryTimeoutIds) {
@@ -807,7 +814,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
         if (!message || message.trim().length === 0) return;
 
         // spd-say accepts -100..100; clamp so an out-of-range setting cannot break speech
-        const rate = this._getIntSetting('speech-rate', 0, -100, 100).toString();
+        const rate = this._getIntSetting('speech-rate', 50, -100, 100).toString();
 
         try {
             let proc = new Gio.Subprocess({
