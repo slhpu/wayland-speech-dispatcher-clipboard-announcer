@@ -18,17 +18,17 @@ This can be changed in the preferences.
 - Strict privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
 This is: `Ctrl + Super + P` By default.
 - Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
--  gettext locale language support for the following languages, although no guarantees on the translations:
-  - Spanish
-  - Italian
-  - French
-  - Russian
-  - German
-  - Brazilian Portuguese
-  - Simplified Chinese
-  - Polish
-  - Swedish
-  - Hindi
+- gettext locale language support for the following languages, although no guarantees on the translations:
+   - Spanish
+   - Italian
+   - French
+   - Russian
+   - German
+   - Brazilian Portuguese
+   - Simplified Chinese
+   - Polish
+   - Swedish
+   - Hindi
 
 ## Installation: 
 
