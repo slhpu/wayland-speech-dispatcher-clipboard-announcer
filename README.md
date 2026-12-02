@@ -1,49 +1,36 @@
-Clipboard Announcer for Orca Screen Reader
+# Clipboard Announcer for Orca Screen Reader
 
 A GNOME Shell extension designed for Wayland that automatically announces copied text, single files, folders, or multiple items via Speech Dispatcher (spd-say) to support Orca screen reader users.
 
-Note on limitations:
+## Note on limitations:
+
 I have set a limit on the number of folders/files the extension will announce at 200.
 The extension cannot distinguish between a copy or cut event under wayland, and cannot announce paste events, as these are still restricted to the application being pasted into, but it is still a big step up from total silence and more useful in my oppinion than something like gpaste.
 
-Features:
+##  Features:
 
-Automatic speech notifications when text, files, folders, image binary data or unknown binary data are added to the clipboard.
-
-On-demand clipboard inspection shortcut to read current clipboard contents or item counts.
-
-By default this keyboard shortcut is; 
-
-`Ctrl + Super + C`
-
+- Automatic speech notifications when text, files, folders, image binary data or unknown binary data are added to the clipboard.
+- On-demand clipboard inspection shortcut to read current clipboard contents or item counts.
+-By default this keyboard shortcut is: `Ctrl + Super + C`
 This can be changed in the preferences.
+- Preferences slider to adjust the voice rate, set to 50 by default.
+- Spin button in the preferences to adjust the inspect clipboard announcement for number of text characters.
+- Strict privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
+This is: `Ctrl + Super + P` By default.
+- Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
+- gettext locale language support for the following languages, although no guarantees on the translations:
+ - Spanish
+ - Italian
+ - French
+ - Russian
+ - German
+ - Brazilian Portuguese
+ - Simplified Chinese
+ - Polish
+ - Swedish
+ - Hindi
 
-Preferences slider to adjust the voice rate, set to 50 by default.
-
-Spin button in the preferences to adjust the inspect clipboard announcement for number of text characters.
-
-Strict privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
-
-This is;
-
-`Ctrl + Super + P` By default.
-
-Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
-
-gettext locale language support for the following languages, although no guarantees on the translations:
-
-- Spanish
-- Italian
-- French
-- Russian
-- German
-- Brazilian Portuguese
-- Simplified Chinese
-- Polish
-- Swedish
-- Hindi
-
-Installation: 
+## Installation: 
 
 First install the Gnome Extension Manager
 
@@ -114,7 +101,7 @@ Enable the extension using Extension Manager or via terminal:
 gnome-extensions enable clipboard-announcer@accessibility.local
 ```
 
-Helpful Wayland Orca tips:
+## Helpful Wayland Orca tips:
 
 1. Orca does not work perfectly in Wayland yet, so it's useful to have a reset script tied to a keyboard shortcut, I use the below script, which you can copy and save, then give it execute permissions:
 
@@ -146,9 +133,13 @@ Choose a keyboard shortcut and press add.
 
 Go to Orca settings > Commands > Flat Review > Show Flat Review Contents and set a shortcut for it.
 
-License: This project is licensed under the GNU General Public License v3.0.
+## License 
 
-About: This extension was built using the help of AI tools, but has been checked and edited by the author.
+This project is licensed under the GNU General Public License v3.0.
+
+## About 
+
+This extension was built using the help of AI tools, but has been checked and edited by the author.
 
 I will not be updating this extension regularly except for my own use, as I do not have the expertise or time to take on a full extension maintainer role. 
 If anyone would like to fork this extension and package and maintain it for download through the extension manager then please do so with my thanks.
