@@ -86,7 +86,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
             this._hasInspectKeybinding = false;
         }
 
-        // Register custom keyboard shortcut to toggle strict privacy mode on demand.
+        // Register custom keyboard shortcut to toggle privacy mode on demand.
         if (this._settings.settings_schema?.has_key('privacy-shortcut')) {
             Main.wm.addKeybinding(
                 'privacy-shortcut',
@@ -573,7 +573,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return true;
     }
 
-    // Whether strict privacy mode is active (inspection does not read the clipboard text aloud).
+    // Whether privacy mode is active (inspection does not read the clipboard text aloud).
     // Defaults to false.
     _strictPrivacyEnabled() {
         try {
@@ -587,7 +587,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
     }
 
     /* What to say for text found on the clipboard during inspection: the text itself, or a generic
-       notice in strict privacy mode (meant for passwords and other sensitive information).
+       notice in privacy mode (meant for passwords and other sensitive information).
        To announce the character count instead, uncomment the count lines below and comment out
        the generic return.
     */
@@ -607,7 +607,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
         return this._trimForInspection(trimmed);
     }
 
-    // Toggle strict privacy mode via the keyboard shortcut and speak confirmation
+    // Toggle privacy mode via the keyboard shortcut and speak confirmation
     _toggleStrictPrivacy() {
         if (!this._active || !this._settings) return;
 
@@ -616,7 +616,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
 
         const next = !this._strictPrivacyEnabled();
         this._settings.set_boolean('strict-privacy-mode', next);
-        this._speakFeedback(next ? _('Strict privacy mode on') : _('Strict privacy mode off'));
+        this._speakFeedback(next ? _('Privacy mode on') : _('Privacy mode off'));
     }
 
     /* True if this content should be silently ignored as a duplicate event.
@@ -782,7 +782,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                 }
 
                 /* Text that is exactly the files last announced (the clipboard was converted to
-                   plain text) is described as files. File names are not secrets, and strict
+                   plain text) is described as files. File names are not secrets, and
                    privacy mode exists to keep passwords from being read aloud, so it does not
                    apply to them.
                 */
@@ -799,7 +799,7 @@ export default class ClipboardAnnouncerExtension extends Extension {
                     return;
                 }
 
-                // Any other text is read out, or only counted in strict privacy mode
+                // Any other text is read out, or only counted in privacy mode
                 this._speakFeedback(this._describeTextForInspection(text), 'all');
             });
         });
