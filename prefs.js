@@ -595,7 +595,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
             page.add(repeatGroup);
         }
 
-        // Strict privacy mode
+        // Privacy mode
         if (settings.settings_schema.has_key('strict-privacy-mode')) {
             const privacyGroup = new Adw.PreferencesGroup({
                 title: _('Privacy Mode')
@@ -644,7 +644,7 @@ export default class ClipboardAnnouncerPreferences extends ExtensionPreferences 
                 privacyGroup.add(privacyShortcutRow);
                 
                 const privacyRow = new Adw.SwitchRow({
-                title: _('Strict Privacy Mode'),
+                title: _('Privacy Mode'),
                 subtitle: _('Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut')
                 });
 
