@@ -29,6 +29,7 @@ This is: `Ctrl + Super + P` By default.
    - Polish
    - Swedish
    - Hindi
+   - Arabic
 
 ## Installation: 
 
