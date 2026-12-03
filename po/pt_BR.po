@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: pt_BR\n"
@@ -72,12 +72,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "A área de transferência contém informações confidenciais"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Modo de privacidade estrita ativado"
+msgid "Privacy mode on"
+msgstr "Modo de privacidade ativado"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Modo de privacidade estrita desativado"
+msgid "Privacy mode off"
+msgstr "Modo de privacidade desativado"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -226,7 +226,7 @@ msgstr "Anunciar cópias repetidas"
 msgid "Announce again when the same content is copied again"
 msgstr "Anunciar novamente quando o mesmo conteúdo for copiado outra vez"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Modo de privacidade"
 
@@ -238,10 +238,6 @@ msgstr "Excluir o atalho para alternar o modo de privacidade"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Atalho para alternar o modo de privacidade"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Modo de privacidade estrita"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -249,3 +245,5 @@ msgid ""
 msgstr ""
 "Anuncia que a área de transferência contém informações confidenciais em vez "
 "do texto, evitando a leitura de senhas ao usar o atalho de inspeção"
+
+

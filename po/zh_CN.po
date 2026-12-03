@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 06:28+0000\n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -69,12 +69,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "剪贴板包含敏感信息"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "严格隐私模式已开启"
+msgid "Privacy mode on"
+msgstr "隐私模式已开启"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "严格隐私模式已关闭"
+msgid "Privacy mode off"
+msgstr "隐私模式已关闭"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -144,8 +144,7 @@ msgstr "设置快捷键"
 msgid ""
 "That key combination is already in use. Press a different one, or choose "
 "Cancel to close."
-msgstr ""
-"该组合键已被占用。请按下其他组合键，或选择“取消”以关闭。"
+msgstr "该组合键已被占用。请按下其他组合键，或选择“取消”以关闭。"
 
 #: prefs.js:274
 msgid ""
@@ -217,7 +216,7 @@ msgstr "朗读重复复制的内容"
 msgid "Announce again when the same content is copied again"
 msgstr "再次复制相同内容时重新朗读"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "隐私模式"
 
@@ -229,12 +228,10 @@ msgstr "删除切换隐私模式快捷键"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "切换隐私模式快捷键"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "严格隐私模式"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
 "to prevent against password announcement when using the inspect shortcut"
 msgstr "使用查看快捷键时，提示剪贴板包含敏感信息而不朗读文本，以防读出密码"
+
+

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: it\n"
@@ -72,12 +72,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "Gli appunti contengono informazioni riservate"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Modalità privacy rigorosa attivata"
+msgid "Privacy mode on"
+msgstr "Modalità privacy attivata"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Modalità privacy rigorosa disattivata"
+msgid "Privacy mode off"
+msgstr "Modalità privacy disattivata"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -148,6 +148,8 @@ msgid ""
 "That key combination is already in use. Press a different one, or choose "
 "Cancel to close."
 msgstr ""
+"Questa combinazione di tasti è già in uso. Premi una combinazione diversa "
+"oppure scegli Annulla per chiudere."
 
 #: prefs.js:274
 msgid ""
@@ -224,7 +226,7 @@ msgstr "Leggi le copie ripetute"
 msgid "Announce again when the same content is copied again"
 msgstr "Leggi di nuovo quando lo stesso contenuto viene copiato ancora"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Modalità privacy"
 
@@ -236,10 +238,6 @@ msgstr "Elimina la scorciatoia per attivare o disattivare la modalità privacy"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Scorciatoia per attivare o disattivare la modalità privacy"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Modalità privacy rigorosa"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -248,3 +246,5 @@ msgstr ""
 "Segnala che gli appunti contengono informazioni riservate invece di leggere "
 "il testo, evitando che le password vengano pronunciate con la scorciatoia di "
 "ispezione"
+
+

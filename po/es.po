@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: es\n"
@@ -72,12 +72,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "El portapapeles contiene información confidencial"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Modo de privacidad estricta activado"
+msgid "Privacy mode on"
+msgstr "Modo de privacidad activado"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Modo de privacidad estricta desactivado"
+msgid "Privacy mode off"
+msgstr "Modo de privacidad desactivado"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -226,7 +226,7 @@ msgstr "Anunciar las copias repetidas"
 msgid "Announce again when the same content is copied again"
 msgstr "Anunciar de nuevo cuando se copia el mismo contenido otra vez"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Modo de privacidad"
 
@@ -238,10 +238,6 @@ msgstr "Eliminar el atajo para alternar el modo de privacidad"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Atajo para alternar el modo de privacidad"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Modo de privacidad estricta"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -250,3 +246,5 @@ msgstr ""
 "Anuncia que el portapapeles contiene información confidencial en lugar de "
 "leer el texto, evitando que se lean contraseñas al usar el atajo de "
 "inspección"
+
+

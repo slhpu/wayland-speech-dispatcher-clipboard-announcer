@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:54+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-03 09:09+1000\n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -85,12 +85,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "تحتوي الحافظة على معلومات حساسة"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "وضع الخصوصية الصارم قيد التشغيل"
+msgid "Privacy mode on"
+msgstr "وضع الخصوصية قيد التشغيل"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "وضع الخصوصية الصارم متوقف"
+msgid "Privacy mode off"
+msgstr "وضع الخصوصية متوقف"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -137,7 +137,7 @@ msgid "Current shortcut:"
 msgstr "الاختصار الحالي:"
 
 #: prefs.js:105
-msgid "New accelerator..."
+msgid "New accelerator…"
 msgstr "اختصار جديد…"
 
 #: prefs.js:106
@@ -167,8 +167,7 @@ msgstr ""
 #: prefs.js:274
 msgid ""
 "Shortcut cleared. Press a new key combination, or choose Cancel to close."
-msgstr ""
-"تم مسح الاختصار. اضغط على تركيبة مفاتيح جديدة، أو اختر إلغاء للإغلاق."
+msgstr "تم مسح الاختصار. اضغط على تركيبة مفاتيح جديدة، أو اختر إلغاء للإغلاق."
 
 #: prefs.js:465
 msgid "General"
@@ -217,8 +216,8 @@ msgid ""
 "Alters the speech rate of the speech dispatcher voice output using up/down "
 "arrows or page up/page down"
 msgstr ""
-"يغيّر سرعة نطق صوت Speech Dispatcher باستخدام الأسهم لأعلى ولأسفل أو "
-"مفتاحي Page Up وPage Down"
+"يغيّر سرعة نطق صوت Speech Dispatcher باستخدام الأسهم لأعلى ولأسفل أو مفتاحي "
+"Page Up وPage Down"
 
 #: prefs.js:570
 msgid "Voice rate"
@@ -236,7 +235,7 @@ msgstr "نطق النسخ المتكررة"
 msgid "Announce again when the same content is copied again"
 msgstr "النطق مجددًا عند نسخ المحتوى نفسه مرة أخرى"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "وضع الخصوصية"
 
@@ -248,15 +247,12 @@ msgstr "حذف اختصار تبديل وضع الخصوصية"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "اختصار تبديل وضع الخصوصية"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "وضع الخصوصية الصارم"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
 "to prevent against password announcement when using the inspect shortcut"
 msgstr ""
-"ينطق بأن الحافظة تحتوي على معلومات حساسة بدلاً من النص لمنع نطق كلمات "
-"المرور عند استخدام اختصار الفحص"
+"ينطق بأن الحافظة تحتوي على معلومات حساسة بدلاً من النص لمنع نطق كلمات المرور "
+"عند استخدام اختصار الفحص"
+
 

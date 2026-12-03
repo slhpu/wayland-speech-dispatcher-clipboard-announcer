@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -72,12 +72,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "Le presse-papiers contient des informations sensibles"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Mode de confidentialité strict activé"
+msgid "Privacy mode on"
+msgstr "Mode de confidentialité activé"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Mode de confidentialité strict désactivé"
+msgid "Privacy mode off"
+msgstr "Mode de confidentialité désactivé"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -227,7 +227,7 @@ msgstr "Annoncer les copies répétées"
 msgid "Announce again when the same content is copied again"
 msgstr "Annoncer à nouveau lorsque le même contenu est copié une nouvelle fois"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Mode de confidentialité"
 
@@ -239,10 +239,6 @@ msgstr "Supprimer le raccourci de basculement du mode de confidentialité"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Raccourci de basculement du mode de confidentialité"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Mode de confidentialité strict"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -251,3 +247,5 @@ msgstr ""
 "Indique que le presse-papiers contient des informations sensibles au lieu de "
 "lire le texte, afin d'éviter la lecture de mots de passe avec le raccourci "
 "d'inspection"
+
+

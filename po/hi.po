@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 06:28+0000\n"
 "Language-Team: \n"
 "Language: hi\n"
@@ -72,12 +72,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "क्लिपबोर्ड में संवेदनशील जानकारी है"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "सख्त गोपनीयता मोड चालू"
+msgid "Privacy mode on"
+msgstr "गोपनीयता मोड चालू"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "सख्त गोपनीयता मोड बंद"
+msgid "Privacy mode off"
+msgstr "गोपनीयता मोड बंद"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -147,8 +147,7 @@ msgstr "शॉर्टकट सेट करें"
 msgid ""
 "That key combination is already in use. Press a different one, or choose "
 "Cancel to close."
-msgstr ""
-"वह कुंजी संयोजन पहले से उपयोग में है। कोई अन्य दबाएं, या बंद करने के लिए रद्द करें चुनें।"
+msgstr "वह कुंजी संयोजन पहले से उपयोग में है। कोई अन्य दबाएं, या बंद करने के लिए रद्द करें चुनें।"
 
 #: prefs.js:274
 msgid ""
@@ -221,7 +220,7 @@ msgstr "दोहराई गई प्रतियां बोलकर ब�
 msgid "Announce again when the same content is copied again"
 msgstr "वही सामग्री दोबारा कॉपी होने पर फिर से बोलकर बताएं"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "गोपनीयता मोड"
 
@@ -233,10 +232,6 @@ msgstr "गोपनीयता मोड बदलने का शॉर्�
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "गोपनीयता मोड बदलने का शॉर्टकट"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "सख्त गोपनीयता मोड"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -244,3 +239,5 @@ msgid ""
 msgstr ""
 "जांच शॉर्टकट उपयोग करते समय पासवर्ड बोले जाने से बचाने के लिए टेक्स्ट के बजाय यह बताता है "
 "कि क्लिपबोर्ड में संवेदनशील जानकारी है"
+
+

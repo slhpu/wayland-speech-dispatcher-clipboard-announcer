@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: ru\n"
@@ -76,12 +76,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "В буфере обмена конфиденциальная информация"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Строгий режим конфиденциальности включён"
+msgid "Privacy mode on"
+msgstr "Режим конфиденциальности включён"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Строгий режим конфиденциальности выключён"
+msgid "Privacy mode off"
+msgstr "Режим конфиденциальности выключен"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -230,7 +230,7 @@ msgstr "Озвучивать повторные копии"
 msgid "Announce again when the same content is copied again"
 msgstr "Озвучивать повторно при копировании того же содержимого"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Режим конфиденциальности"
 
@@ -242,10 +242,6 @@ msgstr "Удалить сочетание клавиш для переключе
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Сочетание клавиш для переключения режима конфиденциальности"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Строгий режим конфиденциальности"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -253,3 +249,5 @@ msgid ""
 msgstr ""
 "Сообщает, что в буфере обмена конфиденциальная информация, вместо "
 "озвучивания текста, чтобы пароли не читались при проверке"
+
+

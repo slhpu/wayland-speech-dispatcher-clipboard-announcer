@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 08:21+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
 "Language-Team: \n"
 "Language: pl\n"
@@ -76,12 +76,12 @@ msgid "Clipboard contains sensitive information"
 msgstr "Schowek zawiera informacje poufne"
 
 #: extension.js:619
-msgid "Strict privacy mode on"
-msgstr "Ścisły tryb prywatności włączony"
+msgid "Privacy mode on"
+msgstr "Tryb prywatności włączony"
 
 #: extension.js:619
-msgid "Strict privacy mode off"
-msgstr "Ścisły tryb prywatności wyłączony"
+msgid "Privacy mode off"
+msgstr "Tryb prywatności wyłączony"
 
 #: extension.js:657
 msgid "Image added to clipboard"
@@ -232,7 +232,7 @@ msgid "Announce again when the same content is copied again"
 msgstr ""
 "Odczytaj ponownie, gdy ta sama zawartość zostanie skopiowana jeszcze raz"
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr "Tryb prywatności"
 
@@ -244,10 +244,6 @@ msgstr "Usuń skrót przełączający tryb prywatności"
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Skrót przełączający tryb prywatności"
 
-#: prefs.js:647
-msgid "Strict Privacy Mode"
-msgstr "Ścisły tryb prywatności"
-
 #: prefs.js:648
 msgid ""
 "Announce that the clipboard contains sensitive information instead of text "
@@ -255,3 +251,5 @@ msgid ""
 msgstr ""
 "Zamiast tekstu informuje, że schowek zawiera dane poufne, dzięki czemu hasła "
 "nie są odczytywane po użyciu skrótu sprawdzania"
+
+
