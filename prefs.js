@@ -150,6 +150,7 @@ const ShortcutSettingWidget = GObject.registerClass({
             if (this._editor === editor)
                 this._editor = null;
             this._editorPage = null;
+            this._restoreShortcuts();
         });
 
         // CAPTURE phase: this controller sees every key BEFORE any child widget (such as the
@@ -159,6 +160,37 @@ const ShortcutSettingWidget = GObject.registerClass({
         this._editor.add_controller(ctl);
         ctl.connect('key-pressed', this._onKeyPressed.bind(this));
         this._editor.present(this.get_root());
+        this._inhibitShortcuts();
+    }
+
+    // Ask the compositor to deliver system shortcuts to this window while the dialog is open,
+    // so a key combination that GNOME or an extension already uses reaches the key handler
+    // instead of being taken by the shell first. Wayland only; failures are harmless.
+    _inhibitShortcuts() {
+        try {
+            const surface = this.get_root()?.get_surface();
+            if (!surface || typeof surface.inhibit_system_shortcuts !== 'function')
+                return;
+
+            surface.inhibit_system_shortcuts(null);
+            this._inhibitedSurface = surface;
+        } catch (e) {
+            console.error(`Shortcut inhibit failed: ${e}`);
+        }
+    }
+
+    // Give system shortcuts back to the shell
+    _restoreShortcuts() {
+        const surface = this._inhibitedSurface;
+        if (!surface)
+            return;
+
+        this._inhibitedSurface = null;
+        try {
+            surface.restore_system_shortcuts();
+        } catch (e) {
+            console.error(`Shortcut restore failed: ${e}`);
+        }
     }
 
     // Safely close the dialog if it exists
@@ -207,6 +239,14 @@ const ShortcutSettingWidget = GObject.registerClass({
             return Gdk.EVENT_STOP;
         }
 
+        // Refuse a combination that something else already uses and keep the dialog open
+        const inUse = this._isShortcutInUse(keyval, mask);
+        if (inUse) {
+            this._announceInEditor(
+                _('That key combination is already in use. Press a different one, or choose Cancel to close.'));
+            return Gdk.EVENT_STOP;
+        }
+
         this.saveShortcut(keyval, keycode, mask);
         return Gdk.EVENT_STOP;
     }
@@ -230,20 +270,149 @@ const ShortcutSettingWidget = GObject.registerClass({
     clearShortcut() {
         this._writeShortcut('');
 
-        if (this._editorPage) {
-            const msg = _('Shortcut cleared. Press a new key combination, or choose Cancel to close.');
-            this._editorPage.description = msg;
+        this._announceInEditor(
+            _('Shortcut cleared. Press a new key combination, or choose Cancel to close.'));
+    }
 
-            // Changing a label's text does not make Orca speak it, so announce it explicitly.
-            // A short delay lets the Backspace/Delete key echo finish first, so MEDIUM priority
-            // is enough and the message queues politely instead of interrupting.
-            const page = this._editorPage;
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
-                if (this._editorPage === page)
-                    page.announce(msg, Gtk.AccessibleAnnouncementPriority.MEDIUM);
-                return GLib.SOURCE_REMOVE;
-            });
+    // Show a message in the open dialog and have the screen reader speak it. Changing a
+    // label's text does not make Orca speak it, so it is announced explicitly. A short delay
+    // lets the key echo finish first so the message is not dropped.
+    _announceInEditor(msg) {
+        const page = this._editorPage;
+        if (!page)
+            return;
+
+        page.description = msg;
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+            if (this._editorPage === page)
+                page.announce(msg, Gtk.AccessibleAnnouncementPriority.HIGH);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Gio.Settings objects for the other installed extensions that ship a schema. Extension
+    // schemas are not in the default schema source, so each extension's own schemas folder is
+    // read directly. Disabled extensions are included because they can be enabled at any time.
+    _otherExtensionSettings() {
+        const result = [];
+        const ownId = this._settings.settings_schema.get_id();
+        const defaultSource = Gio.SettingsSchemaSource.get_default();
+        const roots = [
+            GLib.build_filenamev([GLib.get_user_data_dir(), 'gnome-shell', 'extensions']),
+            ...GLib.get_system_data_dirs().map(dir =>
+                GLib.build_filenamev([dir, 'gnome-shell', 'extensions'])),
+        ];
+
+        for (const root of roots) {
+            let enumerator;
+            try {
+                enumerator = Gio.File.new_for_path(root).enumerate_children(
+                    'standard::name', Gio.FileQueryInfoFlags.NONE, null);
+            } catch (e) {
+                continue; // this folder does not exist
+            }
+
+            for (let info = enumerator.next_file(null); info; info = enumerator.next_file(null)) {
+                const dir = GLib.build_filenamev([root, info.get_name(), 'schemas']);
+                if (!GLib.file_test(GLib.build_filenamev([dir, 'gschemas.compiled']),
+                    GLib.FileTest.EXISTS))
+                    continue;
+
+                try {
+                    const source = Gio.SettingsSchemaSource.new_from_directory(dir, defaultSource, false);
+                    const [ids] = source.list_schemas(false);
+                    for (const id of ids) {
+                        if (id === ownId)
+                            continue;
+                        const schema = source.lookup(id, false);
+                        // Relocatable schemas have no fixed path and cannot be read this way
+                        if (schema?.get_path())
+                            result.push(new Gio.Settings({settings_schema: schema}));
+                    }
+                } catch (e) {
+                    console.error(`Could not read schemas in ${dir}: ${e}`);
+                }
+            }
+            enumerator.close(null);
         }
+
+        return result;
+    }
+
+    // True if the key combination is already bound to something else: this extension's other
+    // shortcuts, or GNOME's own window manager, shell, media key and custom shortcuts
+    _isShortcutInUse(keyval, mask) {
+        const target = Gdk.keyval_to_lower(keyval);
+
+        // Compare against one stored accelerator string such as "<Super><Shift>s"
+        const matches = value => {
+            if (!value)
+                return false;
+            const [valid, k, m] = Gtk.accelerator_parse(value);
+            return valid && Gdk.keyval_to_lower(k) === target && m === mask;
+        };
+
+        // Check every string-list key (the shortcut keys) of one Gio.Settings object
+        const checkSettings = (settings, skipKey) => {
+            const schema = settings.settings_schema;
+            for (const key of schema.list_keys()) {
+                if (key === skipKey)
+                    continue;
+                const value = settings.get_value(key);
+                if (value.get_type_string() !== 'as')
+                    continue;
+                if (value.deepUnpack().some(matches))
+                    return true;
+            }
+            return false;
+        };
+
+        // Each source is checked on its own so one failure cannot skip the others
+        const attempt = (name, fn) => {
+            try {
+                return fn();
+            } catch (e) {
+                console.error(`Shortcut conflict check (${name}) failed: ${e}`);
+                return false;
+            }
+        };
+
+        // This extension's other shortcuts (not the one being edited)
+        if (attempt('extension', () => checkSettings(this._settings, this._key)))
+            return true;
+
+        // Other installed extensions' shortcuts
+        const others = attempt('other-extensions-list', () => this._otherExtensionSettings()) || [];
+        for (const other of others) {
+            if (attempt(`extension ${other.schema_id}`, () => checkSettings(other, null)))
+                return true;
+        }
+
+        const source = Gio.SettingsSchemaSource.get_default();
+        const schemas = [
+            'org.gnome.desktop.wm.keybindings',
+            'org.gnome.shell.keybindings',
+            'org.gnome.mutter.keybindings',
+            'org.gnome.mutter.wayland.keybindings',
+            'org.gnome.settings-daemon.plugins.media-keys',
+        ];
+        for (const id of schemas) {
+            const found = attempt(id, () => source.lookup(id, true) &&
+                checkSettings(new Gio.Settings({schema_id: id}), null));
+            if (found)
+                return true;
+        }
+
+        // User-defined custom shortcuts
+        return attempt('custom-keybindings', () => {
+            const mediaKeys = 'org.gnome.settings-daemon.plugins.media-keys';
+            const customSchema = `${mediaKeys}.custom-keybinding`;
+            if (!source.lookup(mediaKeys, true) || !source.lookup(customSchema, true))
+                return false;
+            const paths = new Gio.Settings({schema_id: mediaKeys}).get_strv('custom-keybindings');
+            return paths.some(path =>
+                matches(new Gio.Settings({schema_id: customSchema, path}).get_string('binding')));
+        });
     }
 
     // Keys that are never valid as (part of) a shortcut
