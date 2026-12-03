@@ -1,167 +1,252 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: clipboard-announcer@accessibility.local\n"
-"POT-Creation-Date: 2026-12-01 04:37+0000\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 08:21+1000\n"
 "PO-Revision-Date: 2026-12-01 04:37+0000\n"
-"Language: es\n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: extension.js:514
+#, javascript-format
 msgid "Clipboard contains %1$s"
 msgstr "El portapapeles contiene %1$s"
 
+#: extension.js:515
+#, javascript-format
 msgid "%1$s added to clipboard"
 msgstr "Añadido al portapapeles: %1$s"
 
+#: extension.js:516
+#, javascript-format
 msgid "%1$d file"
 msgid_plural "%1$d files"
 msgstr[0] "%1$d archivo"
 msgstr[1] "%1$d archivos"
 
+#: extension.js:517
+#, javascript-format
 msgid "%1$d folder"
 msgid_plural "%1$d folders"
 msgstr[0] "%1$d carpeta"
 msgstr[1] "%1$d carpetas"
 
+#: extension.js:522
+#, javascript-format
 msgid "%1$d item"
 msgid_plural "%1$d items"
 msgstr[0] "%1$d elemento"
 msgstr[1] "%1$d elementos"
 
+#: extension.js:525
+#, javascript-format
 msgid "Clipboard contains file %1$s"
 msgstr "El portapapeles contiene el archivo %1$s"
 
+#: extension.js:525
+#, javascript-format
 msgid "File %1$s added to clipboard"
 msgstr "Archivo %1$s añadido al portapapeles"
 
+#: extension.js:527
+#, javascript-format
 msgid "Clipboard contains folder %1$s"
 msgstr "El portapapeles contiene la carpeta %1$s"
 
+#: extension.js:527
+#, javascript-format
 msgid "Folder %1$s added to clipboard"
 msgstr "Carpeta %1$s añadida al portapapeles"
 
+#: extension.js:529
+#, javascript-format
 msgid "%1$s and %2$s"
 msgstr "%1$s y %2$s"
 
+#: extension.js:604
 msgid "Clipboard contains sensitive information"
 msgstr "El portapapeles contiene información confidencial"
 
+#: extension.js:619
 msgid "Strict privacy mode on"
 msgstr "Modo de privacidad estricta activado"
 
+#: extension.js:619
 msgid "Strict privacy mode off"
 msgstr "Modo de privacidad estricta desactivado"
 
+#: extension.js:657
 msgid "Image added to clipboard"
 msgstr "Imagen añadida al portapapeles"
 
+#: extension.js:664
 msgid "Unknown binary added to clipboard"
 msgstr "Binario desconocido añadido al portapapeles"
 
+#: extension.js:674 extension.js:694
 msgid "Files added to clipboard"
 msgstr "Archivos añadidos al portapapeles"
 
+#: extension.js:682 extension.js:723
 msgid "Text added to clipboard"
 msgstr "Texto añadido al portapapeles"
 
+#: extension.js:738 extension.js:780
 msgid "Clipboard is empty"
 msgstr "El portapapeles está vacío"
 
+#: extension.js:743
 msgid "Clipboard contains image"
 msgstr "El portapapeles contiene una imagen"
 
+#: extension.js:748
 msgid "Clipboard contains unknown binary data"
 msgstr "El portapapeles contiene datos binarios desconocidos"
 
+#: extension.js:757 extension.js:769 extension.js:795
 msgid "Clipboard contains files"
 msgstr "El portapapeles contiene archivos"
 
+#: prefs.js:45
 msgid "Not set"
 msgstr "Sin asignar"
 
+#: prefs.js:71
 msgid "not set"
 msgstr "sin asignar"
 
+#: prefs.js:80
 msgid "Current shortcut:"
 msgstr "Atajo actual:"
 
+#: prefs.js:105
 msgid "New accelerator…"
 msgstr "Nuevo atajo…"
 
+#: prefs.js:106
 msgid "Press Escape to cancel, or Backspace or Delete to clear."
 msgstr "Pulse Escape para cancelar, o Retroceso o Supr para borrar."
 
+#: prefs.js:113
 msgid "Cancel"
 msgstr "Cancelar"
 
+#: prefs.js:117
 msgid "Clear Shortcut"
 msgstr "Borrar atajo"
 
+#: prefs.js:140
 msgid "Set shortcut"
 msgstr "Establecer atajo"
 
-msgid "Shortcut cleared. Press a new key combination, or choose Cancel to close."
-msgstr "Atajo borrado. Pulse una nueva combinación de teclas o elija Cancelar para cerrar."
+#: prefs.js:246
+msgid ""
+"That key combination is already in use. Press a different one, or choose "
+"Cancel to close."
+msgstr ""
+"Esa combinación de teclas ya está en uso. Pulse otra o elija Cancelar para "
+"cerrar."
 
+#: prefs.js:274
+msgid ""
+"Shortcut cleared. Press a new key combination, or choose Cancel to close."
+msgstr ""
+"Atajo borrado. Pulse una nueva combinación de teclas o elija Cancelar para "
+"cerrar."
+
+#: prefs.js:465
 msgid "General"
 msgstr "General"
 
+#: prefs.js:477 prefs.js:482
 msgid "Delete clipboard inspection shortcut"
 msgstr "Eliminar el atajo para leer el portapapeles"
 
+#: prefs.js:486
 msgid "Clipboard Inspection Shortcut"
 msgstr "Atajo para leer el portapapeles"
 
+#: prefs.js:493
 msgid "Inspect Clipboard Shortcut"
 msgstr "Atajo para inspeccionar el portapapeles"
 
+#: prefs.js:494 prefs.js:624
 msgid "Press Enter to set or change shortcut"
 msgstr "Pulse Intro para establecer o cambiar el atajo"
 
+#: prefs.js:519
 msgid "Inspection Character Limit"
 msgstr "Límite de caracteres al leer"
 
+#: prefs.js:524
 msgid "Maximum Characters to Announce"
 msgstr "Máximo de caracteres que se leerán"
 
-msgid "Sets the maximum number of characters spoken when inspecting text clipboard content"
-msgstr "Establece el número máximo de caracteres que se leen al inspeccionar el texto del portapapeles"
+#: prefs.js:525
+msgid ""
+"Sets the maximum number of characters spoken when inspecting text clipboard "
+"content"
+msgstr ""
+"Establece el número máximo de caracteres que se leen al inspeccionar el "
+"texto del portapapeles"
 
+#: prefs.js:543
 msgid "Voice Rate Settings"
 msgstr "Ajustes de velocidad de voz"
 
+#: prefs.js:547
 msgid "Voice Rate Adjustment"
 msgstr "Ajuste de la velocidad de voz"
 
-msgid "Alters the speech rate of the speech dispatcher voice output using up/down arrows or page up/page down"
-msgstr "Modifica la velocidad de lectura de la voz de Speech Dispatcher con las flechas arriba y abajo o Re Pág y Av Pág"
+#: prefs.js:548
+msgid ""
+"Alters the speech rate of the speech dispatcher voice output using up/down "
+"arrows or page up/page down"
+msgstr ""
+"Modifica la velocidad de lectura de la voz de Speech Dispatcher con las "
+"flechas arriba y abajo o Re Pág y Av Pág"
 
+#: prefs.js:570
 msgid "Voice rate"
 msgstr "Velocidad de voz"
 
+#: prefs.js:584
 msgid "Repeated Copies"
 msgstr "Copias repetidas"
 
+#: prefs.js:588
 msgid "Announce Repeated Copies"
 msgstr "Anunciar las copias repetidas"
 
+#: prefs.js:589
 msgid "Announce again when the same content is copied again"
 msgstr "Anunciar de nuevo cuando se copia el mismo contenido otra vez"
 
+#: prefs.js:601
 msgid "Privacy Mode"
 msgstr "Modo de privacidad"
 
+#: prefs.js:612 prefs.js:617
 msgid "Delete privacy mode toggle shortcut"
 msgstr "Eliminar el atajo para alternar el modo de privacidad"
 
+#: prefs.js:623
 msgid "Toggle Privacy Mode Shortcut"
 msgstr "Atajo para alternar el modo de privacidad"
 
+#: prefs.js:647
 msgid "Strict Privacy Mode"
 msgstr "Modo de privacidad estricta"
 
-msgid "Announce that the clipboard contains sensitive information instead of text to prevent against password announcement when using the inspect shortcut"
-msgstr "Anuncia que el portapapeles contiene información confidencial en lugar de leer el texto, evitando que se lean contraseñas al usar el atajo de inspección"
+#: prefs.js:648
+msgid ""
+"Announce that the clipboard contains sensitive information instead of text "
+"to prevent against password announcement when using the inspect shortcut"
+msgstr ""
+"Anuncia que el portapapeles contiene información confidencial en lugar de "
+"leer el texto, evitando que se lean contraseñas al usar el atajo de "
+"inspección"
