@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:31+1000\n"
+"POT-Creation-Date: 2026-12-03 14:29+1000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -79,11 +79,11 @@ msgid "Clipboard contains sensitive information"
 msgstr ""
 
 #: extension.js:619
-msgid "Strict privacy mode on"
+msgid "Privacy mode on"
 msgstr ""
 
 #: extension.js:619
-msgid "Strict privacy mode off"
+msgid "Privacy mode off"
 msgstr ""
 
 #: extension.js:657
@@ -225,7 +225,7 @@ msgstr ""
 msgid "Announce again when the same content is copied again"
 msgstr ""
 
-#: prefs.js:601
+#: prefs.js:601 prefs.js:647
 msgid "Privacy Mode"
 msgstr ""
 
@@ -235,10 +235,6 @@ msgstr ""
 
 #: prefs.js:623
 msgid "Toggle Privacy Mode Shortcut"
-msgstr ""
-
-#: prefs.js:647
-msgid "Strict Privacy Mode"
 msgstr ""
 
 #: prefs.js:648
