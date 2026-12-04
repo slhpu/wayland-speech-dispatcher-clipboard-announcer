@@ -76,24 +76,6 @@ Now clone the repository.
 git clone https://github.com/slhpu/wayland-speech-dispatcher-clipboard-announcer.git ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local
 ```
 
-The schemas file should already be compiled in the schemas folder, you can check for it by looking for gschemas.compiled in the schemas folder, run the following command
-
-```
-ls ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/
-```
-
-You should see the following output:
-
-```
-gschemas.compiled  org.gnome.shell.extensions.clipboard-announcer.gschema.xml
-```
-
-if `gschemas.compiled` is not there, compile the schema.
-
-```
-glib-compile-schemas ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local/schemas/
-```
-
 Restart GNOME Shell or log out and back in.
 
 Enable the extension using Extension Manager or via terminal: 
@@ -102,6 +84,44 @@ Enable the extension using Extension Manager or via terminal:
 gnome-extensions enable clipboard-announcer@accessibility.local
 ```
 
+## Update and Fresh Install
+
+To update the extension use the following command:
+
+```
+git -C ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local pull
+```
+
+To do a fresh install follow these steps:
+
+- Make a backup of the extension just in case:
+
+  ```
+  mkdir -p ~/Extensions/
+  ```
+
+  ```
+  cp -r ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local ~/Extensions/
+  ```
+
+- Delete the original extension folder:
+
+  ```
+  rm -rf ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local
+  ```
+
+- Remove dconf settings:
+
+  ```
+  dconf reset -f /org/gnome/shell/extensionn/clipbaord-announcer/
+  ```
+
+- Re-clone the extension:
+
+  ```
+  git clone https://github.com/slhpu/wayland-speech-dispatcher-clipboard-announcer.git ~/.local/share/gnome-shell/extensions/clipboard-announcer@accessibility.local
+  ```
+  
 ## Helpful Wayland Orca tips:
 
 1. Orca does not work perfectly in Wayland yet, so it's useful to have a reset script tied to a keyboard shortcut, I use the below script, which you can copy and save, then give it execute permissions:
