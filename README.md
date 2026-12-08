@@ -10,25 +10,45 @@ The extension cannot distinguish between a copy or cut event under wayland, and 
 ##  Features:
 
 - Automatic speech notifications when text, files, folders, image binary data or unknown binary data are added to the clipboard.
+  
 - On-demand clipboard inspection shortcut to read current clipboard contents or item counts.
--By default this keyboard shortcut is: `Ctrl + Super + C`
-This can be changed in the preferences.
+
+  By default this keyboard shortcut is: `Ctrl + Super + C`
+
+  This can be changed in the preferences.
+  
 - Preferences slider to adjust the voice rate, set to 50 by default.
+
 - Spin button in the preferences to adjust the inspect clipboard announcement for number of text characters.
-- Strict privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
-This is: `Ctrl + Super + P` By default.
+
+- Privacy mode to protect against the inspection shortcut from announcing passwords or other sensitive information, this can be toggled in the preferences or set to a keyboard shortcut.
+
+  This is: `Ctrl + Super + P` By default.
+  
 - Handles Files, Folders, image binary data, empty clipboard, all standard URI and rich and non rich text formats, with fallbacks for unknown data.
-- gettext locale language support for the following languages, although no guarantees on the translations:
+
+- gettext locale language support for the following languages, translations are machine generated:
+
    - Spanish
+  
    - Italian
+  
    - French
+  
    - Russian
+  
    - German
+  
    - Brazilian Portuguese
+  
    - Simplified Chinese
+  
    - Polish
+  
    - Swedish
+  
    - Hindi
+  
    - Arabic
 
 ## Installation: 
